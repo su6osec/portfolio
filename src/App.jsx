@@ -30,7 +30,6 @@ const CERT_DISPLAY = {
   'Certified Cloud Security Practitioner – AWS (CCSP-AWS)': 'Certified Cloud Security Practitioner – AWS',
   'Claude Certified Architect – Professional (Generative AI)': 'Claude Certified Architect – Professional',
 };
-const INDENTS = [0, 180, 60, 180];
 
 function RuleLabel({ children }) {
   return (
@@ -115,7 +114,7 @@ export default function App() {
       (entries) => {
         entries.forEach((e, i) => {
           if (e.isIntersecting) {
-            e.target.style.transitionDelay = `${Math.min(i, 5) * 60}ms`;
+            e.target.classList.add(`reveal-delay-${Math.min(i, 5)}`);
             e.target.classList.add('in');
             obs.unobserve(e.target);
           }
@@ -263,15 +262,14 @@ export default function App() {
               return (
               <article
                 key={p.title}
-                className="work-row reveal"
-                style={{ '--indent': `${INDENTS[i] ?? 0}px` }}
+                className={`work-row reveal indent-${i}`}
               >
                 <span className="work-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <span className="work-main">
                   <a
                     className="work-title"
                     href={slug ? `/work/${slug}` : p.href}
-                    {...(slug ? {} : { target: '_blank', rel: 'noopener' })}
+                    {...(slug ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                     aria-label={slug ? `${p.title} case study` : `${p.title} on GitHub`}
                   >
                     {p.title}
@@ -281,7 +279,7 @@ export default function App() {
                   {ARTEFACTS[p.title] && <Artefact data={ARTEFACTS[p.title]} />}
                   <span className="work-links">
                     {slug && <a href={`/work/${slug}`}>Read the case study →</a>}
-                    <a href={p.href} target="_blank" rel="noopener">{p.title} on GitHub ↗</a>
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">{p.title} on GitHub ↗</a>
                   </span>
                 </span>
                 <span className="work-meta">{p.label}</span>
@@ -290,7 +288,7 @@ export default function App() {
             })}
           </div>
           <p className="more-github reveal">
-            <a href="https://github.com/su6osec" target="_blank" rel="noopener">
+            <a href="https://github.com/su6osec" target="_blank" rel="noopener noreferrer">
               More on GitHub — github.com/su6osec <span aria-hidden="true">↗</span>
             </a>
           </p>
@@ -345,7 +343,7 @@ export default function App() {
                   {url && (
                     <>
                       {' · '}
-                      <a href={url} target="_blank" rel="noopener">
+                      <a href={url} target="_blank" rel="noopener noreferrer">
                         {linkLabel || 'Verify credential'} <span aria-hidden="true">↗</span>
                       </a>
                     </>
@@ -392,7 +390,7 @@ export default function App() {
                 className="write-row reveal"
                 href={w.href}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 aria-label={`${w.title} on ${w.source}`}
               >
                 <span>
@@ -411,7 +409,7 @@ export default function App() {
             ))}
           </div>
           <p className="more-github reveal">
-            <a href="https://medium.com/@su6osec" target="_blank" rel="noopener">
+            <a href="https://medium.com/@su6osec" target="_blank" rel="noopener noreferrer">
               More on Medium — medium.com/@su6osec <span aria-hidden="true">↗</span>
             </a>
           </p>

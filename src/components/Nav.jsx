@@ -16,11 +16,11 @@ export default function Nav({ onOpenPalette }) {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    document.body.classList.toggle('no-scroll', open);
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.classList.remove('no-scroll');
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
@@ -47,7 +47,7 @@ export default function Nav({ onOpenPalette }) {
             <span className="palette-hint">Search</span>
             <kbd aria-hidden="true">⌘K</kbd>
           </button>
-          <a className="resume-link u-link" href="/Resume.pdf" target="_blank" rel="noopener">
+          <a className="resume-link u-link" href="/Resume.pdf" target="_blank" rel="noopener noreferrer">
             Resume <span aria-hidden="true">↗</span>
           </a>
           <button
@@ -71,7 +71,7 @@ export default function Nav({ onOpenPalette }) {
               {label}
             </a>
           ))}
-          <a href="/Resume.pdf" target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+          <a href="/Resume.pdf" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
             <span className="mm-num" aria-hidden="true">↗</span>
             Resume
           </a>

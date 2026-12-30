@@ -18,7 +18,7 @@ export default function Socials({ className = '' }) {
     <ul className={`socials ${className}`}>
       {SOCIALS.map(([label, href]) => (
         <li key={label}>
-          <a href={href} target="_blank" rel="noopener" aria-label={`${label} — su6osec`}>
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} — su6osec`}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
               <path d={PATHS[label]} fill="currentColor" />
             </svg>

@@ -37,8 +37,17 @@ for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
   );
 }
 
-if (!digests.length) {
-  console.log('csp-hash: no inline scripts found.');
+const styleDigests = [];
+for (const m of html.matchAll(/<style([^>]*)>([\s\S]*?)<\/style>/g)) {
+  const [, , body] = m;
+  if (!body.trim()) continue;
+  styleDigests.push(
+    `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`
+  );
+}
+
+if (!digests.length && !styleDigests.length) {
+  console.log('csp-hash: no inline scripts or styles found.');
   process.exit(0);
 }
 
@@ -55,11 +64,18 @@ if (!rule) {
 // Drop any digests from a previous build, then append the current ones.
 const next = rule.value
   .replace(/ ?'sha256-[A-Za-z0-9+/=]+'/g, '')
-  .replace(/(script-src [^;]*)/, (src) => `${src} ${digests.join(' ')}`)
+  .replace(/(script-src [^;]*)/, (src) =>
+    digests.length ? `${src} ${digests.join(' ')}` : src
+  )
+  .replace(/(style-src [^;]*)/, (src) =>
+    styleDigests.length ? `${src} ${styleDigests.join(' ')}` : src
+  )
   .replace(/  +/g, ' ')
   .trim();
 
 rule.value = next;
 await writeFile(cspPath, `${JSON.stringify(csp, null, 2)}\n`);
 
-console.log(`csp-hash: allowed ${digests.length} inline script(s)`);
+console.log(
+  `csp-hash: allowed ${digests.length} inline script(s), ${styleDigests.length} inline style(s)`
+);
