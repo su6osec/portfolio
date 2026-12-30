@@ -3,17 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Browser chrome follows the CHOSEN theme, not the OS: theme.js and
+         the toggle keep this in sync. (Media-query metas stayed dark on a
+         dark-mode phone even after switching the site to light.)
+         Must sit above theme.js so the script can update it pre-paint. -->
+    <meta name="theme-color" id="theme-color" content="#F6F1E9" />
     <!-- Theme first, synchronously, so light/dark is set before first paint.
          External file (not inline) so the CSP in vercel.json needs no extra
          sha256 hash; script-src 'self' already allows it. -->
     <script src="/theme.js"></script>
+    <!-- Canvas colour before the stylesheet arrives, so first paint and
+         mobile overscroll match the theme instead of flashing white/black.
+         theme.js above has already set data-theme synchronously. -->
+    <style>html{background:#F6F1E9}html[data-theme="dark"]{background:#101014}</style>
 
     <title>Deepanshu Chauhan — Application &amp; Cloud Security Engineer</title>
     <meta name="description" content="Deepanshu Chauhan (su6osec) — Application &amp; Cloud Security Engineer in Bengaluru. Cloud &amp; Infrastructure Engineer at LTM; builds security tools and hunts vulnerabilities in web applications and AWS." />
     <meta name="author" content="Deepanshu Chauhan" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" content="#101014" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F6F1E9" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="https://su6osec.vercel.app/" />

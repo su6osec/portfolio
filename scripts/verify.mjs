@@ -127,6 +127,45 @@ check(mob.overflow <= 0, `mobile overflow: ${mob.overflow}px`);
 check(mob.menuLabel === 'Menu' && mob.lines === 2, `mobile menu: aria-label=${mob.menuLabel}, lines=${mob.lines}`);
 check(menuOpen.expanded === 'true' && menuOpen.visible, 'mobile menu opens with aria-expanded=true');
 
+// Mobile light mode on a dark-mode phone (the reported bug): fresh visit
+// follows the OS, toggling to light must fully apply — paper background,
+// ink text, light browser chrome (theme-color) — and persist on reload.
+{
+  const ctx = await browser.createBrowserContext();
+  const mp = await ctx.newPage();
+  await mp.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await mp.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await mp.goto(BASE, { waitUntil: 'networkidle0', timeout: 45000 });
+  const probeTheme = () => mp.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+    chrome: document.getElementById('theme-color')?.getAttribute('content'),
+    stored: localStorage.getItem('theme'),
+  }));
+  const fresh = await probeTheme();
+  check(fresh.theme === 'dark' && fresh.chrome === '#101014',
+    `mobile OS-dark fresh visit: theme=${fresh.theme}, chrome=${fresh.chrome}`);
+  await mp.tap('.theme-btn');
+  await new Promise((r) => setTimeout(r, 700));
+  const light = await probeTheme();
+  check(light.theme === 'light' && light.bodyBg === 'rgb(246, 241, 233)' && light.htmlBg === 'rgb(246, 241, 233)',
+    `mobile light mode applies: theme=${light.theme}, body=${light.bodyBg}, html=${light.htmlBg}`);
+  check(light.chrome === '#F6F1E9' && light.stored === 'light',
+    `mobile light chrome + persistence: chrome=${light.chrome}, stored=${light.stored}`);
+  await mp.reload({ waitUntil: 'networkidle0', timeout: 45000 });
+  await new Promise((r) => setTimeout(r, 400));
+  const reloaded = await probeTheme();
+  check(reloaded.theme === 'light' && reloaded.chrome === '#F6F1E9',
+    `mobile light survives reload on dark OS: theme=${reloaded.theme}, chrome=${reloaded.chrome}`);
+  await mp.tap('.theme-btn');
+  await new Promise((r) => setTimeout(r, 700));
+  const back = await probeTheme();
+  check(back.theme === 'dark' && back.chrome === '#101014',
+    `mobile toggles back to dark: theme=${back.theme}, chrome=${back.chrome}`);
+  await ctx.close();
+}
+
 await browser.close();
 server.close();
 for (const m of ok) console.log(`  ✓ ${m}`);
