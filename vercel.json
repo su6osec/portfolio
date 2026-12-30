@@ -103,6 +103,15 @@
           "value": "public, max-age=86400, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/.well-known/security.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -113,6 +122,13 @@
     {
       "source": "/work/iam-pathfinder",
       "destination": "/work/iam-pathfinder/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/security.txt",
+      "destination": "/.well-known/security.txt",
+      "permanent": true
     }
   ]
 }
