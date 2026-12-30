@@ -2,13 +2,20 @@
 export const EMAIL = 'deepanshu.infosec@gmail.com';
 
 export const NAV = [
-  ['about', 'About'],
+  ['work', 'Work'],
   ['experience', 'Experience'],
   ['skills', 'Skills'],
-  ['projects', 'Projects'],
-  ['bounty', 'Bug Bounty'],
   ['certifications', 'Certifications'],
   ['contact', 'Contact'],
+];
+
+// Hero marginalia — facts in the margin, not a stats band.
+export const FACTS = [
+  ['Currently', 'Engineer, Cloud & Infrastructure — LTM'],
+  ['Looking for', 'AppSec / cloud security / security engineering'],
+  ['Proof, briefly', 'HTB 18/18 · TryHackMe Top 5%'],
+  ['Paid findings', 'Liquid Web · Zoho (responsible disclosure)'],
+  ['Certified', 'CAPen · CCSP-AWS'],
 ];
 
 export const STATS = [
@@ -22,59 +29,58 @@ export const EXPERIENCE = [
   {
     date: 'Nov 2025 — Present',
     title: 'Engineer – Cloud & Infrastructure Management',
-    org: 'LTM · Bengaluru, India',
+    org: 'LTM, Bengaluru',
     ticks: [
-      'Maintain and reconcile CMDB configuration items in BMC Helix ITSM.',
-      'Build BMC Discovery service models; update Remedy forms across Dev, QA and Production.',
-      'Manage hardware assets (HAM); ensure infrastructure data consistency.',
+      'CMDB configuration items in BMC Helix ITSM — reconciled, not just recorded.',
+      'BMC Discovery service models; Remedy forms across Dev, QA, Production.',
+      'Hardware asset management; infrastructure data kept consistent.',
     ],
   },
   {
     date: 'Independent',
     title: 'Freelance Security Researcher',
-    org: 'Bug bounty · Vulnerability research',
+    org: 'Bug bounty · vulnerability research',
     ticks: [
-      'Research web application vulnerabilities; report findings through responsible disclosure.',
-      'Test authorisation flows using Burp Suite, Nmap and custom Python.',
-      'Build open-source security tools for API authorisation testing and AWS IAM analysis.',
+      'Web application flaws found, reported, fixed — through responsible disclosure.',
+      'Authorisation testing with Burp Suite, Nmap and custom Python.',
     ],
   },
   {
     date: 'Sep 2022 — Jun 2025',
     title: 'Bachelor of Computer Applications',
-    org: 'Graphic Era Hill University · Uttarakhand, India',
+    org: 'Graphic Era Hill University, Uttarakhand',
     ticks: [],
   },
 ];
 
 export const SKILLS = [
-  ['Application Security', ['OWASP Top 10', 'IDOR / BOLA', 'API Security Testing', 'Burp Suite', 'Vulnerability Assessment', 'Penetration Testing']],
-  ['Cloud Security', ['AWS IAM', 'Azure', 'GCP', 'Active Directory']],
-  ['Offensive Security & Recon', ['Nmap', 'Wireshark', 'Metasploit', 'Kali Linux', 'OSINT', 'Vulnerability Research']],
-  ['Cloud & Infrastructure', ['BMC Helix ITSM / Remedy', 'CMDB', 'BMC Discovery', 'HAM', 'Linux', 'Windows Server']],
-  ['Scripting & Tools', ['Python', 'PowerShell', 'Git']],
+  ['Application security', 'OWASP Top 10, IDOR / BOLA, API security testing, Burp Suite, vulnerability assessment, penetration testing.'],
+  ['Cloud security', 'AWS IAM, Azure, GCP, Active Directory.'],
+  ['Offensive security & recon', 'Nmap, Wireshark, Metasploit, Kali Linux, OSINT, vulnerability research.'],
+  ['Cloud & infrastructure', 'BMC Helix ITSM / Remedy, CMDB, BMC Discovery, HAM, Linux, Windows Server.'],
+  ['Scripting & tools', 'Python, PowerShell, Git.'],
 ];
 
 export const FEATURED = [
   {
     label: 'Burp Suite · CLI', title: 'authdiff',
     href: 'https://github.com/su6osec/authdiff',
-    desc: 'Automated authorisation diffing for Burp Suite and CLI to detect IDOR / BOLA and broken access control across accounts.',
+    desc: 'Automated authorisation diffing across accounts — finds IDOR / BOLA and broken access control that single-session testing walks straight past.',
   },
   {
     label: 'Python · AWS IAM', title: 'iam-pathfinder',
     href: 'https://github.com/su6osec/iam-pathfinder',
-    desc: 'Offline AWS IAM privilege-escalation and risky-permission analyser — 23 rules, 6 output formats, no AWS API calls.',
+    desc: 'Offline AWS IAM privilege-escalation analyser. 23 rules, 6 output formats, zero AWS API calls — safe to run anywhere.',
   },
   {
     label: 'Methodology', title: 'Bug Bounty Methodology 2026',
     href: 'https://github.com/su6osec/Bug-Bounty-Hunting-Methodology-2026',
-    desc: 'End-to-end bug bounty methodology covering reconnaissance, exploitation and reporting.',
+    desc: 'How I actually hunt: reconnaissance, exploitation, reporting. Written from programmes, not from other write-ups.',
   },
   {
-    label: 'CTF Walkthrough', title: 'HTB × Google SecOps — Operation Cymbal',
+    label: 'CTF Walkthrough', title: 'HTB × Google — Operation Cymbal',
     href: 'https://github.com/su6osec/HTB-Google-SecOps-Operation-Cymbal',
-    desc: 'Complete technical walkthrough of the HackTheBox × Google Cloud Security CTF — 18/18 flags solved.',
+    desc: 'The full HackTheBox × Google Cloud Security CTF, documented end to end. 18 of 18 flags.',
   },
 ];
 

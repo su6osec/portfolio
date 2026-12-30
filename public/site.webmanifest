@@ -1,12 +1,12 @@
 {
   "name": "Deepanshu Chauhan — su6osec",
   "short_name": "su6osec",
-  "description": "Cloud Infrastructure & Offensive Security Engineer portfolio",
+  "description": "Application & Cloud Security Engineer portfolio",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#F6F1E9",
+  "theme_color": "#F6F1E9",
   "icons": [
     {
       "src": "/favicon.svg?v=2",
