@@ -26,6 +26,10 @@ const globalHeaders = vercel.headers.find((h) => h.source === '/(.*)').headers;
 const server = http.createServer(async (req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   let file = path.join(dist, url === '/' ? 'index.html' : url);
+  // Prerendered case-study routes (vercel.json rewrites do this in prod).
+  if (/^\/work\/[a-z-]+\/?$/.test(url)) {
+    file = path.join(dist, url.replace(/\/$/, ''), 'index.html');
+  }
   try {
     if (!file.startsWith(dist)) throw new Error('outside dist');
     await access(file);
@@ -47,10 +51,10 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 1000 });
 const consoleErrors = []; const failed = [];
 page.on('console', (m) => {
-  if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|Failed to load resource/.test(m.text())) consoleErrors.push(m.text());
+  if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|Failed to load resource|_vercel\/insights/.test(m.text())) consoleErrors.push(m.text());
 });
 page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
-page.on('requestfailed', (r) => { if (!/fonts\.g/.test(r.url())) failed.push(r.url()); });
+page.on('requestfailed', (r) => { if (!/fonts\.g|_vercel\/insights/.test(r.url())) failed.push(r.url()); });
 await page.evaluateOnNewDocument(() => {
   document.addEventListener('securitypolicyviolation', (e) => {
     window.__csp = [...(window.__csp || []), `${e.violatedDirective} → ${e.blockedURI}`];
@@ -81,6 +85,18 @@ const a = await page.evaluate(() => ({
   jsonld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0].jobTitle; } catch { return null; } })(),
   csp: window.__csp || [],
   githubLink: [...document.querySelectorAll('a')].some((e) => e.textContent.includes('More on GitHub — github.com/su6osec')),
+  proof: [...document.querySelectorAll('.proof b')].map((e) => e.textContent),
+  artefacts: document.querySelectorAll('.artefact').length,
+  writeRows: document.querySelectorAll('.write-row').length,
+  themeBtn: !!document.querySelector('.theme-btn'),
+  bodyBg: getComputedStyle(document.body).backgroundColor,
+  chrome: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+  colorScheme: document.querySelector('meta[name="color-scheme"]')?.getAttribute('content'),
+  googleFonts: [...document.querySelectorAll('link[href]')].some((e) => /fonts\.g/.test(e.href)),
+  liveLine: document.querySelector('.live-line')?.textContent.replace(/\s+/g, ' ').trim(),
+  caseLinks: [...document.querySelectorAll('.work-links a')].map((e) => e.getAttribute('href')),
+  mailto: document.querySelector('.contact-email a')?.getAttribute('href'),
+  canonical: document.querySelector('link[rel="canonical"]')?.href,
 }));
 check(consoleErrors.length === 0, `console/page errors: ${consoleErrors.join(' | ') || 'none'}`);
 check(failed.length === 0, `failed requests: ${failed.join(' | ') || 'none'}`);
@@ -90,12 +106,23 @@ check(a.h1 === 1 && a.h1Text.includes('Deepanshu'), `h1: ${a.h1Text}`);
 check(a.workRows === 4 && a.workNums.join() === '01,02,03,04', `work index: ${a.workNums.join(',')}`);
 check(a.certRows === 5, `certs shown by default: ${a.certRows} (expected 5)`);
 check(a.socials.length === 4 && a.socials.every(Boolean), `icon socials with aria-labels: ${a.socials.join(', ')}`);
-check(a.nav.join() === 'Work,Experience,Skills,Certifications,Contact', `nav: ${a.nav.join(',')}`);
+check(a.nav.join() === 'Work,Experience,Skills,Certifications,Writing,Contact', `nav: ${a.nav.join(',')}`);
 check(a.dates[0] === 'Nov 2025 — Present' && a.dates[2] === 'Sep 2022 — Jun 2025', `dates: ${a.dates.join(' | ')}`);
 check(a.imgsNoAlt === 0, `imgs missing alt: ${a.imgsNoAlt}`);
 check(a.overflow <= 0, `horizontal overflow: ${a.overflow}px`);
 check(a.jsonld === 'Application & Cloud Security Engineer', `JSON-LD jobTitle: ${a.jsonld}`);
 check(a.githubLink, 'More on GitHub link present');
+check(a.proof.join('|') === 'Liquid Web · Zoho|Top 5%|18/18|CAPen · CCSP-AWS', `proof strip: ${a.proof.join(' | ')}`);
+check(a.artefacts === 4, `project artefacts: ${a.artefacts} (expected 4)`);
+check(a.writeRows === 4, `writing entries: ${a.writeRows} (expected 4)`);
+check(!a.themeBtn && a.bodyBg === 'rgb(16, 16, 20)' && a.chrome === '#101014' && a.colorScheme === 'dark',
+  `dark only: toggle=${a.themeBtn}, body=${a.bodyBg}, chrome=${a.chrome}, scheme=${a.colorScheme}`);
+check(!a.googleFonts, 'no Google Fonts requests (self-hosted)');
+check(/Bengaluru — \d{2}:\d{2} IST · Open to security roles/.test(a.liveLine || ''), `live line: ${a.liveLine}`);
+check(a.caseLinks.includes('/work/authdiff') && a.caseLinks.includes('/work/iam-pathfinder'),
+  `case-study links: ${a.caseLinks.join(', ')}`);
+check((a.mailto || '').includes('subject='), `mailto prefilled subject: ${a.mailto}`);
+check(a.canonical === 'https://su6osec.vercel.app/', `canonical: ${a.canonical}`);
 
 // Certifications toggle → all 11
 await page.click('.cert-toggle');
@@ -103,11 +130,28 @@ await new Promise((r) => setTimeout(r, 300));
 const certAll = await page.evaluate(() => document.querySelectorAll('.cert-row').length);
 check(certAll === 11, `certs after toggle: ${certAll} (expected 11)`);
 
-// Theme toggle
-const before = await page.evaluate(() => document.documentElement.dataset.theme);
-await page.click('.theme-btn');
-const after = await page.evaluate(() => document.documentElement.dataset.theme);
-check(before !== after, `theme toggles ${before} → ${after}`);
+// Command palette: ⌘K opens, type filters, arrows + Enter navigate, Esc closes
+await page.keyboard.down('Meta');
+await page.keyboard.press('k');
+await page.keyboard.up('Meta');
+await new Promise((r) => setTimeout(r, 400));
+const palOpen = await page.evaluate(() => ({
+  dialog: !!document.querySelector('[role="dialog"]'),
+  focused: document.activeElement?.classList.contains('palette-input'),
+  options: document.querySelectorAll('.palette-item').length,
+}));
+check(palOpen.dialog && palOpen.focused && palOpen.options >= 10,
+  `palette opens focused with ${palOpen.options} actions`);
+await page.keyboard.type('authdiff');
+await new Promise((r) => setTimeout(r, 250));
+const palFiltered = await page.evaluate(() =>
+  [...document.querySelectorAll('.palette-item')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+check(palFiltered.length === 1 && palFiltered[0].includes('Case study — authdiff'),
+  `palette filter: ${palFiltered.join(' | ')}`);
+await page.keyboard.press('Escape');
+await new Promise((r) => setTimeout(r, 250));
+const palClosed = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
+check(palClosed, 'palette closes on Esc');
 
 // Mobile: two-line menu opens, no overflow
 await page.setViewport({ width: 390, height: 844 });
@@ -127,43 +171,68 @@ check(mob.overflow <= 0, `mobile overflow: ${mob.overflow}px`);
 check(mob.menuLabel === 'Menu' && mob.lines === 2, `mobile menu: aria-label=${mob.menuLabel}, lines=${mob.lines}`);
 check(menuOpen.expanded === 'true' && menuOpen.visible, 'mobile menu opens with aria-expanded=true');
 
-// Mobile light mode on a dark-mode phone (the reported bug): fresh visit
-// follows the OS, toggling to light must fully apply — paper background,
-// ink text, light browser chrome (theme-color) — and persist on reload.
+// Dark only on mobile, whatever the OS or a stored light preference says;
+// footer stays one row (copyright left, Back to top right) at 360px.
 {
   const ctx = await browser.createBrowserContext();
   const mp = await ctx.newPage();
-  await mp.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
-  await mp.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await mp.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await mp.setViewport({ width: 360, height: 740, isMobile: true, hasTouch: true });
+  await mp.evaluateOnNewDocument(() => { try { localStorage.setItem('theme', 'light'); } catch {} });
   await mp.goto(BASE, { waitUntil: 'networkidle0', timeout: 45000 });
-  const probeTheme = () => mp.evaluate(() => ({
-    theme: document.documentElement.dataset.theme,
-    bodyBg: getComputedStyle(document.body).backgroundColor,
-    htmlBg: getComputedStyle(document.documentElement).backgroundColor,
-    chrome: document.getElementById('theme-color')?.getAttribute('content'),
-    stored: localStorage.getItem('theme'),
-  }));
-  const fresh = await probeTheme();
-  check(fresh.theme === 'dark' && fresh.chrome === '#101014',
-    `mobile OS-dark fresh visit: theme=${fresh.theme}, chrome=${fresh.chrome}`);
-  await mp.tap('.theme-btn');
-  await new Promise((r) => setTimeout(r, 700));
-  const light = await probeTheme();
-  check(light.theme === 'light' && light.bodyBg === 'rgb(246, 241, 233)' && light.htmlBg === 'rgb(246, 241, 233)',
-    `mobile light mode applies: theme=${light.theme}, body=${light.bodyBg}, html=${light.htmlBg}`);
-  check(light.chrome === '#F6F1E9' && light.stored === 'light',
-    `mobile light chrome + persistence: chrome=${light.chrome}, stored=${light.stored}`);
-  await mp.reload({ waitUntil: 'networkidle0', timeout: 45000 });
+  const probe = await mp.evaluate(() => {
+    const foot = document.querySelector('.foot');
+    const kids = [...foot.children].map((e) => e.getBoundingClientRect());
+    return {
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+      chrome: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      stored: localStorage.getItem('theme'),
+      themeBtn: !!document.querySelector('.theme-btn'),
+      footSameRow: Math.abs(kids[0].top - kids[1].top) < 4 && kids[1].left > kids[0].right,
+      footGap: Math.round(kids[1].left - kids[0].right),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  check(probe.bodyBg === 'rgb(16, 16, 20)' && probe.htmlBg === 'rgb(16, 16, 20)' && probe.chrome === '#101014',
+    `mobile dark-only on light OS: body=${probe.bodyBg}, html=${probe.htmlBg}, chrome=${probe.chrome}`);
+  check(probe.stored === null && !probe.themeBtn,
+    `stored light pref cleared, no toggle: stored=${probe.stored}, toggle=${probe.themeBtn}`);
+  check(probe.footSameRow && probe.footGap >= 16,
+    `mobile footer one row at 360px: sameRow=${probe.footSameRow}, gap=${probe.footGap}px`);
+  check(probe.overflow <= 0, `mobile 360 overflow: ${probe.overflow}px`);
+  await mp.tap('.palette-btn');
   await new Promise((r) => setTimeout(r, 400));
-  const reloaded = await probeTheme();
-  check(reloaded.theme === 'light' && reloaded.chrome === '#F6F1E9',
-    `mobile light survives reload on dark OS: theme=${reloaded.theme}, chrome=${reloaded.chrome}`);
-  await mp.tap('.theme-btn');
-  await new Promise((r) => setTimeout(r, 700));
-  const back = await probeTheme();
-  check(back.theme === 'dark' && back.chrome === '#101014',
-    `mobile toggles back to dark: theme=${back.theme}, chrome=${back.chrome}`);
+  const palMobile = await mp.evaluate(() => !!document.querySelector('[role="dialog"]'));
+  check(palMobile, 'palette opens from mobile nav tap target');
   await ctx.close();
+}
+
+// Case-study routes: direct load renders, route meta is specific
+for (const [slug, needle] of [['authdiff', 'authdiff'], ['iam-pathfinder', 'iam-pathfinder']]) {
+  const cp = await browser.newPage();
+  await cp.setViewport({ width: 1280, height: 900 });
+  const resp = await cp.goto(`${BASE}/work/${slug}`, { waitUntil: 'networkidle0', timeout: 45000 });
+  const info = await cp.evaluate(() => ({
+    title: document.title,
+    h1: document.querySelector('h1')?.textContent.trim(),
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    desc: document.querySelector('meta[name="description"]')?.getAttribute('content')?.length,
+    sections: document.querySelectorAll('.case-section').length,
+  }));
+  check(resp.status() === 200 && info.h1?.includes(needle) && info.sections === 5,
+    `/work/${slug} direct load: status=${resp.status()}, h1=${info.h1}, sections=${info.sections}`);
+  check(info.canonical === `https://su6osec.vercel.app/work/${slug}` && info.desc > 80 && info.title.includes(needle),
+    `/work/${slug} SEO meta: canonical=${info.canonical}, descLen=${info.desc}`);
+  await cp.close();
+}
+
+// Sitemap lists home + both case studies
+{
+  const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  check(sm.includes('<loc>https://su6osec.vercel.app/</loc>')
+    && sm.includes('/work/authdiff</loc>') && sm.includes('/work/iam-pathfinder</loc>'),
+    'sitemap.xml lists home + case studies');
 }
 
 await browser.close();

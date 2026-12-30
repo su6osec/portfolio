@@ -7,14 +7,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "postbuild": "node scripts/csp-hash.mjs",
+    "postbuild": "node scripts/csp-hash.mjs && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "og": "node scripts/generate-assets.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "prebuild": "node scripts/decode-assets.mjs",
+    "predev": "node scripts/decode-assets.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "tailwindcss": "^4.3.5"

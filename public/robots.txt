@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /og-source.html
 
 # AI crawlers: welcome to read, do not train on the resume file.
 User-agent: GPTBot
