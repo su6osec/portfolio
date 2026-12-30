@@ -22,11 +22,14 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
-html{scroll-behavior:smooth}
+/* Canvas matches the theme too: mobile overscroll/rubber-band and the
+   area behind the browser chrome must not flash white or black. */
+html{scroll-behavior:smooth;background:var(--bg);transition:background-color .3s ease}
 body{
   background:var(--bg);color:var(--ink);
   font:400 17px/1.65 var(--sans);
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
   transition:background-color .3s ease,color .3s ease;
 }
 ::selection{background:var(--accent);color:#FDFBF7}
@@ -71,7 +74,7 @@ main section[id]{scroll-margin-top:88px}
 .nav-actions{display:flex;align-items:center;gap:22px;margin-left:auto}
 .links + .nav-actions{margin-left:0}
 .theme-btn{width:44px;height:44px;display:grid;place-items:center;color:var(--muted);transition:color .24s ease,transform .2s var(--ease)}
-.theme-btn:hover{color:var(--accent-text);transform:translateY(-1px)}
+@media(hover:hover){.theme-btn:hover{color:var(--accent-text);transform:translateY(-1px)}}
 .resume-link{font-size:14px;font-weight:650;white-space:nowrap;padding-top:5px}
 .resume-link::after{transform:scaleX(1)}
 .resume-link:hover::after{transform:scaleX(.35)}
@@ -197,14 +200,15 @@ main section[id]{scroll-margin-top:88px}
 .socials{list-style:none;display:flex;gap:8px;margin-top:64px}
 .socials a{display:grid;place-items:center;width:52px;height:52px;color:var(--ink);
   transition:color .24s ease,transform .2s var(--ease)}
-.socials a:hover,.socials a:focus-visible{color:var(--accent-text);transform:translateY(-2px)}
+.socials a:focus-visible{color:var(--accent-text);transform:translateY(-2px)}
+@media(hover:hover){.socials a:hover{color:var(--accent-text);transform:translateY(-2px)}}
 .contact-side{padding-top:16px}
 .contact-side p{color:var(--muted);font-size:17px;line-height:1.65;max-width:400px}
 .contact-email{margin-top:44px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .contact-email a{font-size:20px;overflow-wrap:anywhere}
 .copy-btn{font:italic 400 19px var(--serif);color:var(--accent-text);transform:rotate(-2deg);
   padding:8px 4px;min-height:44px;transition:transform .2s var(--ease)}
-.copy-btn:hover{transform:rotate(-2deg) translateY(-2px)}
+@media(hover:hover){.copy-btn:hover{transform:rotate(-2deg) translateY(-2px)}}
 footer{padding-bottom:44px}
 .foot{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;
   border-top:1px solid var(--line);padding-top:28px;font-size:13px;color:var(--muted);

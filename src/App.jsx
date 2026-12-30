@@ -315,7 +315,7 @@ export default function App() {
       <footer className="wrap">
         <div className="foot">
           <p>© {new Date().getFullYear()} Deepanshu Chauhan</p>
-          <p>Set in Fraunces &amp; Inter Tight · <a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+          <p><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
         </div>
       </footer>
 

@@ -28,14 +28,36 @@ export default function Nav({ onToast }) {
     };
   }, [open]);
 
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark';
+  function applyTheme(next) {
     document.documentElement.dataset.theme = next;
     document.documentElement.style.colorScheme = next;
-    try { localStorage.setItem('theme', next); } catch { /* storage blocked */ }
+    // Mobile browser chrome must follow the chosen theme, not the OS.
+    document.getElementById('theme-color')
+      ?.setAttribute('content', next === 'dark' ? '#101014' : '#F6F1E9');
     setTheme(next);
+  }
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch { /* storage blocked */ }
     onToast?.(next === 'dark' ? 'Dark mode on' : 'Light mode on');
   }
+
+  // Until the visitor makes an explicit choice, follow live OS changes
+  // (e.g. a phone's scheduled dark mode). A stored choice always wins.
+  useEffect(() => {
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => {
+      let stored = null;
+      try { stored = localStorage.getItem('theme'); } catch { /* storage blocked */ }
+      if (stored !== 'light' && stored !== 'dark') {
+        applyTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const dark = theme === 'dark';
   return (
