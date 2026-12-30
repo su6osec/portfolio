@@ -28,7 +28,7 @@ export default function CaseStudy({ study, artefact }) {
       <h1 className="case-title"><em>{study.title}</em></h1>
       <p className="case-lede">{study.lede}</p>
       <p className="case-links">
-        <a className="u-link strong" href={study.href} target="_blank" rel="noopener">
+        <a className="u-link strong" href={study.href} target="_blank" rel="noopener noreferrer">
           View on GitHub <span aria-hidden="true">↗</span>
         </a>
         <a className="u-link" href="/#work">← All selected work</a>

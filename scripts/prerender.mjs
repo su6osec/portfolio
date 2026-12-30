@@ -34,7 +34,7 @@ for (const study of Object.values(CASE_STUDIES)) {
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(study.metaDesc)}$2`);
 
   const noscript = `<noscript>
-  <main style="max-width:720px;margin:40px auto;padding:16px 20px;font-family:Georgia,serif;color:#EDE8DE">
+  <main class="noscript-main">
     <h1>${esc(study.title)} — case study by Deepanshu Chauhan</h1>
     <p>${esc(study.lede)}</p>
     ${study.sections.map(([h, b]) => `<h2>${esc(h)}</h2><p>${esc(b)}</p>`).join('\n    ')}

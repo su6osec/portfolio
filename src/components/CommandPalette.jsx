@@ -34,7 +34,7 @@ export default function CommandPalette({ onClose, onCopyEmail }) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       history.replaceState(null, '', `#${id}`);
     };
-    const ext = (url) => () => window.open(url, '_blank', 'noopener');
+    const ext = (url) => () => window.open(url, '_blank', 'noopener,noreferrer');
     return [
       { label: 'Selected work', group: 'Jump to', run: jump('work') },
       { label: 'Experience', group: 'Jump to', run: jump('experience') },
@@ -67,8 +67,7 @@ export default function CommandPalette({ onClose, onCopyEmail }) {
 
   useEffect(() => {
     returnFocusRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.classList.add('no-scroll');
     const raf = requestAnimationFrame(() => {
       setMounted(true);
       inputRef.current?.focus();
@@ -76,7 +75,7 @@ export default function CommandPalette({ onClose, onCopyEmail }) {
     return () => {
       cancelAnimationFrame(raf);
       setMounted(false);
-      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove('no-scroll');
       returnFocusRef.current?.focus?.();
     };
   }, []);
