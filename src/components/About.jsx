@@ -1,22 +1,20 @@
-import { ABOUT_FACTS } from '../data/content.js';
 import SectionHead from './SectionHead.jsx';
 
 export default function About() {
   return (
     <section className="section relative overflow-hidden" id="about">
-      <p className="watermark" aria-hidden="true">Deepanshu</p>
       <div className="wrap two-col relative grid">
-        <SectionHead code="S/01 // About" title="About" meta="Profile // 2026" />
+        <SectionHead title="About" />
         <div className="reveal">
-          <p className="body-lg uppercase">Enterprise IT operations at LTM. Independent OSINT and vulnerability research.</p>
-          <ul className="fact-rows list-none">
-            {ABOUT_FACTS.map(([k, v]) => (
-              <li key={k} className="flex justify-between gap-8">
-                <span className="shrink-0 font-mono uppercase">{k}</span>
-                <strong className="text-right font-normal uppercase">{v}</strong>
-              </li>
-            ))}
-          </ul>
+          <p className="body-lg">
+            I work in cloud and infrastructure management at LTM in Bengaluru,
+            where I maintain CMDB data and discovery models for enterprise systems.
+            Outside work I research web application and AWS security as an
+            independent bug bounty hunter, with rewarded disclosures at Liquid Web
+            and Zoho. I also build open-source tools — including an IDOR/BOLA
+            authorisation differ and an offline AWS IAM analyser — to make the
+            testing I do repeatable for other engineers.
+          </p>
         </div>
       </div>
     </section>

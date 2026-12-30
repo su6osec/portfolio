@@ -5,7 +5,7 @@ export default function Experience() {
   return (
     <section className="section relative overflow-hidden" id="experience">
       <div className="wrap relative mx-auto w-full">
-        <SectionHead code="S/02 // Experience" title="Experience" meta="Work // Education" />
+        <SectionHead title="Experience" meta="Work & education" />
         <div className="rows">
           {EXPERIENCE.map((job) => (
             <article className="row reveal grid" key={job.title}>

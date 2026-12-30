@@ -5,14 +5,11 @@ export default function Skills() {
   return (
     <section className="section relative overflow-hidden" id="skills">
       <div className="wrap relative mx-auto w-full">
-        <SectionHead code="S/03 // Skills" title="Skills" meta="Index // 06 groups" />
+        <SectionHead title="Skills" />
         <div className="skill-rows" id="skillGrid">
-          {SKILLS.map(([title, items], i) => (
+          {SKILLS.map(([title, items]) => (
             <div className="skill-row grid items-start" key={title}>
-              <div>
-                <span className="skill-code block font-mono uppercase">K/0{i + 1}</span>
-                <h3>{title}</h3>
-              </div>
+              <h3>{title}</h3>
               <div className="tags flex flex-wrap gap-2">
                 {items.map((item) => (
                   <span className="tag inline-flex items-center gap-2 rounded-full font-mono uppercase" key={item}>{item}</span>
