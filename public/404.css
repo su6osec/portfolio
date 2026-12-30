@@ -9,19 +9,14 @@ html,body{height:100%}
 body{display:flex;align-items:center;justify-content:center;padding:clamp(1.25rem,5vw,3rem);background:var(--bg);color:var(--ink);font:400 17px/1.65 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 main{text-align:center;max-width:40rem;width:100%}
 
-/* Avatar */
-.avatar{width:clamp(150px,34vw,196px);height:auto;margin:0 auto;display:block;overflow:visible}
-.bob{animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.arm-wave{transform-origin:118px 108px;animation:wave 1.6s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-16deg)}55%{transform:rotate(10deg)}80%{transform:rotate(-8deg)}}
-.eyes{transform-origin:80px 66px;animation:blink 4.6s infinite}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+/* 3D avatar */
+.avatar-wrap{position:relative;width:fit-content;margin:0 auto}
+.avatar{width:auto;height:clamp(280px,48vh,400px);display:block;animation:sway 3.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes sway{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-7px) rotate(-1.1deg)}55%{transform:translateY(-2px) rotate(1.1deg)}80%{transform:translateY(-6px) rotate(-.6deg)}}
+.wave-arcs{position:absolute;top:4%;left:-4%;width:52px;height:52px;overflow:visible;transform:scaleX(-1)}
 .wave-arc{opacity:0;animation:arc 1.6s ease-out infinite}
 .wave-arc.a2{animation-delay:.28s}
 @keyframes arc{0%{opacity:0;transform:translate(0,0)}35%{opacity:.9}100%{opacity:0;transform:translate(5px,-5px)}}
-.shadow{transform-origin:80px 188px;animation:shadow 3.2s ease-in-out infinite}
-@keyframes shadow{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(.86);opacity:.32}}
 
 /* Waving digits */
 h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(6rem,26vw,11.5rem);line-height:.95;letter-spacing:-.02em;margin-top:.5rem}
@@ -39,7 +34,7 @@ h1 .d3{animation-delay:.44s}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 ::selection{background:var(--accent);color:#171512}
 @media (prefers-reduced-motion:reduce){
-  .bob,.arm-wave,.eyes,.wave-arc,.shadow,h1 .d{animation:none}
+  .avatar,.wave-arc,h1 .d{animation:none}
   .wave-arc{opacity:.55}
   .btn,.btn .arrow{transition:none}
 }

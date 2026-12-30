@@ -1,0 +1,12 @@
+/* TEAM */
+Developer: Deepanshu Chauhan (su6osec)
+Site: https://su6osec.vercel.app
+Location: Bengaluru, India
+
+/* THANKS */
+Fraunces, Inter Tight and IBM Plex Mono typefaces.
+
+/* SITE */
+Standards: HTML5, CSS3, React, Vite
+Components: command palette, editorial project index
+Software: VS Code, Figma, Vercel
