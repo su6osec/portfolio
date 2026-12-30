@@ -1,6 +1,6 @@
 # Portfolio — Deepanshu Chauhan
 
-Personal portfolio for **Deepanshu Chauhan** ([@su6osec](https://github.com/su6osec)) — Cloud Infrastructure & Offensive Security Engineer.
+Personal portfolio for **Deepanshu Chauhan** ([@su6osec](https://github.com/su6osec)) — Application & Cloud Security Engineer.
 
 **Live:** [su6osec.vercel.app](https://su6osec.vercel.app/)
 
@@ -9,7 +9,6 @@ Personal portfolio for **Deepanshu Chauhan** ([@su6osec](https://github.com/su6o
 - React 19 + Vite 8
 - Tailwind CSS 4
 - Framer Motion
-- Three.js
 - ESLint
 
 ## Sections

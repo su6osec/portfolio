@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react';
 import { EMAIL } from '../data/content.js';
-import ScrambleText from './ScrambleText.jsx';
 
-// variant="button": hero pill button. variant="icon": contact copy icon
-// with copy→check morph animation + "Copied" tooltip (approved design).
+// variant="button": hero pill button. variant="icon": contact copy icon.
 export default function CopyEmail({ variant = 'button', onToast }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
@@ -49,7 +47,7 @@ export default function CopyEmail({ variant = 'button', onToast }) {
       aria-label="Copy email address"
       onClick={copy}
     >
-      <ScrambleText>Copy email</ScrambleText>
+      Copy email
     </button>
   );
 }

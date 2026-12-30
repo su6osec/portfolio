@@ -379,3 +379,38 @@ footer{position:relative;overflow:hidden;background:var(--foot-bg);color:var(--f
   .reveal{opacity:1;transform:none;transition:none}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ---------- Clean professional pass ---------- */
+.brand{font-size:13px;letter-spacing:.06em}
+.hero{padding-top:clamp(44px,7vh,80px)}
+.hero-grid{grid-template-columns:minmax(300px,1.15fr) minmax(280px,.85fr);align-items:center}
+.hero-name{font-size:clamp(2.6rem,6vw,4.6rem);text-transform:none;font-weight:500;letter-spacing:-.025em;line-height:1.02;margin:26px 0 14px}
+.hero-title-line{font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;font-size:13px;color:var(--accent);margin-bottom:20px}
+.hero-sub{font-size:1.08rem;line-height:1.65;color:var(--muted);max-width:560px;margin-bottom:34px}
+.portrait-stage{overflow:hidden;aspect-ratio:1/1;background:var(--panel-2)}
+.portrait-stage img{width:100%;height:100%;object-fit:cover;object-position:center}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats dt{font-size:clamp(1.35rem,2.2vw,2rem);white-space:nowrap}
+.body-lg{text-transform:none;font-weight:400;letter-spacing:0;font-size:1.12rem;max-width:640px}
+.featured{grid-template-columns:repeat(2,1fr)}
+.pc-top{margin-bottom:28px}
+.projects-more{margin-top:26px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.projects-more a{text-decoration:underline;text-underline-offset:4px;color:var(--text)}
+.cert-row{grid-template-columns:1fr auto}
+.cert-link{margin-top:7px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+.cert-link a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.cert-toggle{margin-top:28px}
+.contact .lead{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--muted)}
+.foot{border-top:0;margin-top:0}
+.foot-wrap{padding-top:30px}
+@media(max-width:1024px){.featured{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .portrait{max-width:520px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:last-child{grid-column:auto}
+  .cert-row{grid-template-columns:1fr}
+  .cert-date{display:block}
+}
+@media(max-width:600px){.featured{grid-template-columns:1fr}.hero-name{font-size:2.5rem}}
+@media(max-width:430px){.brand .brand-name{display:inline}}

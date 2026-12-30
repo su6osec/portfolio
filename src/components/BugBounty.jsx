@@ -6,7 +6,7 @@ export default function BugBounty() {
   return (
     <section className="section relative overflow-hidden" id="bounty">
       <div className="wrap relative mx-auto w-full">
-        <SectionHead code="S/05 // Bug Bounty" title="Bug Bounty" meta="Disclosure // CTF" />
+        <SectionHead title="Bug Bounty" meta="Responsible disclosure" />
         <div className="rows">
           {BOUNTY.map(([date, title, desc]) => (
             <article className="row reveal grid" key={title}>
@@ -20,7 +20,7 @@ export default function BugBounty() {
         </div>
         <div className="achievements reveal">
           <p className="label flex items-center gap-[10px] font-mono uppercase">
-            <span className="sq shrink-0" aria-hidden="true" />CTF // Record
+            <span className="sq shrink-0" aria-hidden="true" />CTF record
           </p>
           <ul className="fact-rows list-none">
             {ACHIEVEMENTS.map(([k, v]) => (

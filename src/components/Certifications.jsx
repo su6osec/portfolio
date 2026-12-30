@@ -1,60 +1,52 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CERTS } from '../data/content.js';
 import SectionHead from './SectionHead.jsx';
 
-const TIERS = [
-  ['', 'All'],
-  ['advanced', 'Advanced'],
-  ['intermediate', 'Intermediate'],
-  ['foundational', 'Foundational'],
+// Top 5 shown by default, in display order; the rest behind a toggle.
+const TOP = [
+  'Certified AppSec Pentester (CAPen)',
+  'Certified Cloud Security Practitioner – AWS (CCSP-AWS)',
+  'Google Cybersecurity Professional Certificate',
+  'Cybersecurity in the Cloud Specialization',
+  'Claude Certified Architect – Professional (Generative AI)',
 ];
 
 export default function Certifications() {
-  const [query, setQuery] = useState('');
-  const [tier, setTier] = useState('');
-  const list = useMemo(() => {
-    const q = query.toLowerCase();
-    return CERTS.filter((c) => (!tier || c[2] === tier) && (c[0] + c[1]).toLowerCase().includes(q));
-  }, [query, tier]);
+  const [showAll, setShowAll] = useState(false);
+  const top = TOP.map((name) => CERTS.find((c) => c[0] === name)).filter(Boolean);
+  const rest = CERTS.filter((c) => !TOP.includes(c[0]));
+  const list = showAll ? [...top, ...rest] : top;
 
   return (
     <section className="section relative overflow-hidden" id="certifications">
       <div className="wrap relative mx-auto w-full">
-        <SectionHead code="S/06 // Certifications" title="Certifications" meta="Credentials // 11" />
-        <div className="toolbar reveal flex flex-wrap items-center gap-[10px]">
-          <label className="search flex min-w-[220px] flex-1 items-center gap-[9px]">
-            <span aria-hidden="true">⌕</span>
-            <input
-              id="certSearch" type="search" placeholder="Search certifications" aria-label="Search certifications"
-              className="w-full font-mono uppercase" value={query} onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <div className="chips flex flex-wrap gap-2" role="group" aria-label="Filter by level">
-            {TIERS.map(([value, label]) => (
-              <button
-                key={label}
-                className={`chip inline-flex items-center font-mono uppercase${tier === value ? ' active' : ''}`}
-                data-tier={value}
-                onClick={() => setTier(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SectionHead title="Certifications" />
         <div className="cert-rows" id="certGrid">
-          {list.map((c, i) => (
-            <article className="cert-row grid items-baseline" key={c[0]}>
-              <span className="cert-code font-mono uppercase">C/{String(i + 1).padStart(2, '0')}</span>
+          {list.map(([name, issuer, , date, url, linkLabel]) => (
+            <article className="cert-row grid items-baseline" key={name}>
               <div>
-                <h3>{c[0]}</h3>
-                <p className="cert-issuer font-mono uppercase">{c[1]}</p>
+                <h3>{name}</h3>
+                <p className="cert-issuer font-mono uppercase">{issuer}</p>
+                {url && (
+                  <p className="cert-link">
+                    <a href={url} target="_blank" rel="noopener">{linkLabel || 'Verify credential'} ↗</a>
+                  </p>
+                )}
               </div>
-              <span className="cert-date whitespace-nowrap font-mono uppercase">{c[3] || ''}</span>
+              <span className="cert-date whitespace-nowrap font-mono uppercase">{date || ''}</span>
             </article>
           ))}
         </div>
-        <p className="muted" id="certEmpty" hidden={list.length > 0}>No matches.</p>
+        {rest.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-ghost cert-toggle inline-flex items-center"
+            aria-expanded={showAll}
+            onClick={() => setShowAll((v) => !v)}
+          >
+            {showAll ? 'Show fewer certifications' : `Show all ${CERTS.length} certifications`}
+          </button>
+        )}
       </div>
     </section>
   );

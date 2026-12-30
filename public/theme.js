@@ -10,7 +10,7 @@
     }
     document.documentElement.dataset.theme = t;
     document.documentElement.style.colorScheme = t;
-  } catch (e) {
+  } catch {
     document.documentElement.dataset.theme = 'light';
   }
 })();
