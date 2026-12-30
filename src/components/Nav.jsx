@@ -1,22 +1,32 @@
 import { useEffect, useState } from 'react';
 import { NAV } from '../data/content.js';
 
-// Pill nav, light/dark toggle persisted, mobile menu.
+// Editorial nav: serif wordmark, plain text links with vermilion underline
+// sweep, theme toggle, underlined Resume. Mobile: two unequal lines that
+// morph to an ×, opening a full editorial menu panel.
 export default function Nav({ onToast }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('');
+  const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState(
-    () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+    () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
   );
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
-      { rootMargin: '-40% 0px -55%' }
-    );
-    document.querySelectorAll('main section[id]').forEach((s) => obs.observe(s));
-    return () => obs.disconnect();
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -29,45 +39,64 @@ export default function Nav({ onToast }) {
 
   const dark = theme === 'dark';
   return (
-    <header className="header sticky top-0">
-      <div className="wrap nav flex items-center">
-        <a className="brand flex items-center gap-[11px] whitespace-nowrap" href="#top" aria-label="Deepanshu Chauhan — home">
-          <span className="brand-name">Deepanshu <em>Chauhan</em></span>
+    <header className={`header${scrolled ? ' scrolled' : ''}${open ? ' menu-open' : ''}`}>
+      <div className="wrap nav">
+        <a className="brand" href="#top" aria-label="Deepanshu Chauhan — home" onClick={() => setOpen(false)}>
+          Deepanshu <em>Chauhan</em>
         </a>
-        <nav className={`links flex flex-nowrap${open ? ' open' : ''}`} id="navLinks" aria-label="Primary" onClick={(e) => { if (e.target.tagName === 'A') setOpen(false); }}>
+        <nav className="links" aria-label="Primary">
           {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-label={label} className={active === id ? 'active' : undefined}>
-              {label}
-            </a>
+            <a key={id} href={`#${id}`} className="u-link">{label}</a>
           ))}
-          <a className="mobile-resume" href="/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume">
-            Resume<span aria-hidden="true">↗</span>
-          </a>
         </nav>
-        <div className="nav-actions flex shrink-0 items-center gap-2">
+        <div className="nav-actions">
           <button
-            className="icon-btn grid place-items-center"
-            id="themeBtn"
+            type="button"
+            className="theme-btn"
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={dark}
             onClick={toggleTheme}
           >
-            <span className="sun" aria-hidden="true">☀</span><span className="moon" aria-hidden="true">☾</span>
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+              {dark ? (
+                <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+                </g>
+              ) : (
+                <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              )}
+            </svg>
           </button>
-          <a className="btn btn-small desktop-only" href="/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume">
-            Resume<span aria-hidden="true">↗</span>
+          <a className="resume-link u-link" href="/Resume.pdf" target="_blank" rel="noopener">
+            Resume <span aria-hidden="true">↗</span>
           </a>
           <button
-            className="icon-btn menu-btn"
-            id="menuBtn"
-            aria-label="Open menu"
+            type="button"
+            className={`menu-btn${open ? ' open' : ''}`}
+            aria-label="Menu"
             aria-expanded={open}
-            aria-controls="navLinks"
-            onClick={() => setOpen(!open)}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
           >
-            {open ? '✕' : '☰'}
+            <span className="menu-line line-a" aria-hidden="true" />
+            <span className="menu-line line-b" aria-hidden="true" />
           </button>
         </div>
+      </div>
+      <div className={`mobile-menu${open ? ' open' : ''}`} id="mobile-menu" hidden={!open}>
+        <nav className="wrap" aria-label="Mobile">
+          {NAV.map(([id, label], i) => (
+            <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+              <span className="mm-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              {label}
+            </a>
+          ))}
+          <a href="/Resume.pdf" target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+            <span className="mm-num" aria-hidden="true">↗</span>
+            Resume
+          </a>
+        </nav>
       </div>
     </header>
   );

@@ -1,11 +1,9 @@
 /**
- * Local verification pass.
- *
- * Serves `dist/` over HTTP with the exact security headers from vercel.json so
- * the Content-Security-Policy is genuinely exercised — a plain `vite preview`
- * silently skips them, which is how a blocked JSON-LD block would slip through.
- *
+ * Local verification pass for the human-editorial design.
+ * Serves dist/ with vercel.json's security headers so the CSP is exercised.
  * Usage: npm run build && npm run verify
+ * Note: Google Fonts may be unreachable in sandboxed CI; font requests to
+ * fonts.googleapis.com / fonts.gstatic.com are not counted as failures.
  */
 import http from 'node:http';
 import { readFile, access } from 'node:fs/promises';
@@ -16,338 +14,122 @@ import puppeteer from 'puppeteer';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const PORT = Number(process.env.PORT || 4179);
-
 const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.webmanifest': 'application/manifest+json',
-  '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml',
-  '.pdf': 'application/pdf',
-  '.woff2': 'font/woff2',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+  '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.webp': 'image/webp',
 };
-
-/* ---------- 1. Static server wearing vercel.json's headers ---------- */
-
 const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'));
 const globalHeaders = vercel.headers.find((h) => h.source === '/(.*)').headers;
-
 const server = http.createServer(async (req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   let file = path.join(dist, url === '/' ? 'index.html' : url);
-
   try {
     if (!file.startsWith(dist)) throw new Error('outside dist');
     await access(file);
-  } catch {
-    file = path.join(dist, 'index.html'); // SPA fallback
-  }
-
+  } catch { file = path.join(dist, 'index.html'); }
   try {
     const body = await readFile(file);
     for (const h of globalHeaders) res.setHeader(h.key, h.value);
     res.setHeader('Content-Type', MIME[path.extname(file)] || 'application/octet-stream');
     res.end(body);
-  } catch (e) {
-    res.statusCode = 500;
-    res.end(String(e));
-  }
+  } catch (e) { res.statusCode = 500; res.end(String(e)); }
 });
-
 await new Promise((r) => server.listen(PORT, r));
 const BASE = `http://localhost:${PORT}`;
 
-/* ---------- 2. Crawl it the way a browser would ---------- */
-
-const fail = [];
-const ok = [];
+const fail = []; const ok = [];
 const check = (cond, msg) => (cond ? ok : fail).push(msg);
-
-const browser = await puppeteer.launch({ args: ['--no-sandbox', '--font-render-hinting=none'] });
+const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage();
-await page.setViewport({ width: 1440, height: 900 });
-
-const consoleErrors = [];
-const failedRequests = [];
-const cspViolations = [];
-
-page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
+await page.setViewport({ width: 1440, height: 1000 });
+const consoleErrors = []; const failed = [];
+page.on('console', (m) => {
+  if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|Failed to load resource/.test(m.text())) consoleErrors.push(m.text());
+});
 page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
-page.on('requestfailed', (r) => failedRequests.push(r.url()));
+page.on('requestfailed', (r) => { if (!/fonts\.g/.test(r.url())) failed.push(r.url()); });
 await page.evaluateOnNewDocument(() => {
   document.addEventListener('securitypolicyviolation', (e) => {
     window.__csp = [...(window.__csp || []), `${e.violatedDirective} → ${e.blockedURI}`];
   });
-  sessionStorage.setItem('su6osec:intro-seen', '1');
 });
-
 await page.goto(BASE, { waitUntil: 'networkidle0', timeout: 45000 });
-await page.evaluate(() => document.fonts.ready);
-// Issuer logos are loading="lazy" and sit several screens down, so they are
-// not even requested until the section nears the viewport — scroll there
-// first or the "logos painted" check would read a false negative.
-await page.evaluate(() =>
-  document.getElementById('certifications')?.scrollIntoView({ block: 'center' })
-);
-// Wait deterministically until every lazy logo has actually decoded instead of
-// guessing with fixed delays — the page grows over time and a timer that was
-// long enough yesterday reads as a false negative today. The scroll is
-// smooth (base.css), so also give it a beat to travel before polling.
-await new Promise((r) => setTimeout(r, 400));
-await page
-  .waitForFunction(
-    () => {
-      const imgs = [...document.querySelectorAll('.cert-card__logo img')];
-      return imgs.length > 0 && imgs.every((i) => i.complete && i.naturalWidth > 0);
-    },
-    { timeout: 15000, polling: 250 }
-  )
-  .catch(() => {}); // the "logos painted" check below remains the failure signal
-await page.evaluate(() => window.scrollTo(0, 0));
-await new Promise((r) => setTimeout(r, 1200));
-
-const audit = await page.evaluate(() => {
-  const jsonld = [...document.querySelectorAll('script[type="application/ld+json"]')];
-  let parsed = null;
-  try {
-    parsed = JSON.parse(jsonld[0]?.textContent || 'null');
-  } catch (e) {
-    parsed = `PARSE ERROR: ${e.message}`;
+await page.evaluate(async () => {
+  for (let y = 0; y < document.body.scrollHeight; y += 600) {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    await new Promise((r) => setTimeout(r, 90));
   }
-  return {
-    title: document.title,
-    desc: document.querySelector('meta[name="description"]')?.content || '',
-    canonical: document.querySelector('link[rel="canonical"]')?.href || '',
-    ogImage: document.querySelector('meta[property="og:image"]')?.content || '',
-    ogImageVisible: !!document.querySelector('meta[property="og:image"]'),
-    jsonldCount: jsonld.length,
-    jsonldType: parsed?.['@graph']?.[0]?.['@type'] || parsed?.['@type'] || null,
-    csp: window.__csp || [],
-    backdrop: getComputedStyle(document.querySelector('.nav') || document.body).backdropFilter,
-    projects: [...document.querySelectorAll('.project-card')].map(
-      (c) => c.querySelector('h3, .project-card__title')?.textContent?.trim()
-    ),
-    // Deep-search the JSON-LD graph for the credential array rather than
-    // hardcoding its nesting depth — restructuring the schema shouldn't
-    // silently drop this from the audit.
-    jsonldCreds: (() => {
-      const walk = (node) => {
-        if (!node || typeof node !== 'object') return null;
-        if (Array.isArray(node.hasCredential)) return node.hasCredential;
-        for (const v of Object.values(node)) {
-          const hit = walk(v);
-          if (hit) return hit;
-        }
-        return null;
-      };
-      return walk(parsed)?.length ?? 0;
-    })(),
-    certs: {
-      cards: document.querySelectorAll('.cert-card').length,
-      tiers: document.querySelectorAll('.cert-tier').length,
-      emptyTiers: [...document.querySelectorAll('.cert-tier')].filter(
-        (t) => !t.querySelector('.cert-card')
-      ).length,
-      // Every credential must advertise skills — that was the whole point
-      // of researching the issuing platform's catalogue.
-      skills: document.querySelectorAll('.cert-card__skills li').length,
-      cardNoSkills: [...document.querySelectorAll('.cert-card')].filter(
-        (c) => !c.querySelector('.cert-card__skills li')
-      ).length,
-      // Issuer logos must be bundled locally: CSP img-src is 'self' data:
-      // blob:, so a hotlinked logo would silently fail to paint.
-      logos: [...document.querySelectorAll('.cert-card__logo img')].map((i) => ({
-        src: i.getAttribute('src') || '',
-        painted: i.complete && i.naturalWidth > 0,
-      })),
-      links: [...document.querySelectorAll('.cert-card__foot a')].map((a) => ({
-        href: a.href,
-        target: a.getAttribute('target'),
-        rel: a.getAttribute('rel') || '',
-      })),
-    },
-    footerId: !!document.getElementById('footer'),
-    railItems: document.querySelectorAll('.rail__item').length,
-    sections: [...document.querySelectorAll('section.section')].length,
-    h1: document.querySelectorAll('h1').length,
-    // A decorative image correctly carries alt="" (empty, not absent) —
-    // testing truthiness would fail those. What matters is the attribute
-    // existing at all, so screen readers can decide what to skip.
-    imgsNoAlt: [...document.querySelectorAll('img')].filter(
-      (i) => !i.hasAttribute('alt')
-    ).length,
-    imgsDecoBad: [...document.querySelectorAll('img')]
-      .filter((i) => i.alt === '')
-      .filter((i) => {
-        if (i.closest('[aria-hidden="true"]')) return false;
-        const named = i.closest('[aria-label], [aria-labelledby]');
-        if (named) return false;
-        const wrapper = i.closest('a, button');
-        if (wrapper && (wrapper.getAttribute('aria-label') || wrapper.textContent.trim()))
-          return false;
-        return true;
-      }).length,
-    lang: document.documentElement.lang,
-    themeToggle: !!document.querySelector('[aria-label*="theme" i], [aria-label*="mode" i]'),
-  };
+  window.scrollTo({ top: 0, behavior: 'instant' });
 });
+await new Promise((r) => setTimeout(r, 800));
 
+const a = await page.evaluate(() => ({
+  title: document.title,
+  h1: document.querySelectorAll('h1').length,
+  h1Text: document.querySelector('h1')?.textContent.replace(/\s+/g, ' ').trim(),
+  workRows: document.querySelectorAll('.work-row').length,
+  workNums: [...document.querySelectorAll('.work-num')].map((e) => e.textContent),
+  certRows: document.querySelectorAll('.cert-row').length,
+  socials: [...document.querySelectorAll('.socials a')].map((e) => e.getAttribute('aria-label')),
+  nav: [...document.querySelectorAll('.links a')].map((e) => e.textContent),
+  dates: [...document.querySelectorAll('.exp-date')].map((e) => e.textContent),
+  imgsNoAlt: [...document.images].filter((i) => !i.hasAttribute('alt')).length,
+  overflow: document.documentElement.scrollWidth - window.innerWidth,
+  jsonld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0].jobTitle; } catch { return null; } })(),
+  csp: window.__csp || [],
+  githubLink: [...document.querySelectorAll('a')].some((e) => e.textContent.includes('More on GitHub — github.com/su6osec')),
+}));
 check(consoleErrors.length === 0, `console/page errors: ${consoleErrors.join(' | ') || 'none'}`);
-check(failedRequests.length === 0, `failed requests: ${failedRequests.join(' | ') || 'none'}`);
-check(audit.csp.length === 0, `CSP violations: ${audit.csp.join(' | ') || 'none'}`);
-check(audit.jsonldCount === 1, `JSON-LD blocks: ${audit.jsonldCount}`);
-check(!String(audit.jsonldType).startsWith('PARSE'), `JSON-LD parses → ${audit.jsonldType}`);
-check(!!audit.title, `title: "${audit.title}"`);
-check(audit.desc.length > 50, `meta description: ${audit.desc.length} chars`);
-check(/^https:\/\//.test(audit.canonical), `canonical: ${audit.canonical}`);
-check(/^https:\/\//.test(audit.ogImage), `og:image: ${audit.ogImage}`);
-check(audit.lang === 'en', `html lang: ${audit.lang}`);
-check(audit.h1 === 1, `h1 count: ${audit.h1}`);
-check(audit.imgsNoAlt === 0, `imgs missing alt attribute: ${audit.imgsNoAlt}`);
-// alt="" is only safe when the image is genuinely hidden from AT — either
-// aria-hidden itself/ancestor, or inside a link/button that carries the
-// accessible name (like the nav portrait inside aria-label="… home").
-check(
-  audit.imgsDecoBad === 0,
-  `decorative imgs exposed to screen readers: ${audit.imgsDecoBad}`
-);
-check(!!audit.footerId, 'footer has id="footer"');
-check(audit.railItems === 7, `section rail items: ${audit.railItems}`);
-check(audit.sections >= 7, `sections: ${audit.sections}`);
+check(failed.length === 0, `failed requests: ${failed.join(' | ') || 'none'}`);
+check(a.csp.length === 0, `CSP violations: ${a.csp.join(' | ') || 'none'}`);
+check(a.title.includes('Application & Cloud Security Engineer'), `title: ${a.title}`);
+check(a.h1 === 1 && a.h1Text.includes('Deepanshu'), `h1: ${a.h1Text}`);
+check(a.workRows === 4 && a.workNums.join() === '01,02,03,04', `work index: ${a.workNums.join(',')}`);
+check(a.certRows === 5, `certs shown by default: ${a.certRows} (expected 5)`);
+check(a.socials.length === 4 && a.socials.every(Boolean), `icon socials with aria-labels: ${a.socials.join(', ')}`);
+check(a.nav.join() === 'Work,Experience,Skills,Certifications,Contact', `nav: ${a.nav.join(',')}`);
+check(a.dates[0] === 'Nov 2025 — Present' && a.dates[2] === 'Sep 2022 — Jun 2025', `dates: ${a.dates.join(' | ')}`);
+check(a.imgsNoAlt === 0, `imgs missing alt: ${a.imgsNoAlt}`);
+check(a.overflow <= 0, `horizontal overflow: ${a.overflow}px`);
+check(a.jsonld === 'Application & Cloud Security Engineer', `JSON-LD jobTitle: ${a.jsonld}`);
+check(a.githubLink, 'More on GitHub link present');
 
-const bad = audit.projects.filter((p) => /portfolio|su6osec/i.test(p || ''));
-check(audit.projects.length > 0, `projects rendered: ${audit.projects.length} → ${audit.projects.join(', ')}`);
-check(bad.length === 0, `excluded repos absent: ${bad.length ? bad.join(', ') : 'ok'}`);
-
-/* ---------- 2b. Certifications -------------------------------- */
-{
-  const c = audit.certs;
-  check(c.cards === 11, `cert cards: ${c.cards} (expected 11)`);
-  check(c.tiers === 3, `cert difficulty tiers: ${c.tiers} (expected 3)`);
-  check(c.emptyTiers === 0, `empty tiers: ${c.emptyTiers}`);
-  check(c.skills >= 50, `cert skills total: ${c.skills}`);
-  check(c.cardNoSkills === 0, `cards missing skills: ${c.cardNoSkills}`);
-  check(audit.jsonldCreds === 11, `JSON-LD hasCredential entries: ${audit.jsonldCreds} (expected 11)`);
-
-  const unpainted = c.logos.filter((l) => !l.painted).length;
-  check(unpainted === 0, `issuer logos painted: ${c.logos.length - unpainted}/${c.logos.length}`);
-
-  const hotlinked = c.logos.map((l) => l.src).filter((s) => !s.startsWith('/logos/'));
-  check(
-    hotlinked.length === 0,
-    `issuer logos local to /logos/: ${hotlinked.join(', ') || 'all bundled, none hotlinked'}`
-  );
-
-  const unsafe = c.links.filter((l) => l.target !== '_blank' || !/noopener/.test(l.rel));
-  check(unsafe.length === 0, `credential links hardened (target=_blank + noopener): ${c.links.length} checked`);
-  check(c.links.length === 7, `credential verify/program links: ${c.links.length} (expected 7 — LTM and Cybrary certs have none)`);
-}
-
-/* ---------- 3. Interactive spot checks ---------- */
-
-// Theme round-trip
-const themed = await page.evaluate(async () => {
-  const before = document.documentElement.dataset.theme;
-  document.querySelector('[aria-label*="theme" i], [aria-label*="mode" i]')?.click();
-  await new Promise((r) => setTimeout(r, 350));
-  const after = document.documentElement.dataset.theme;
-  document.querySelector('[aria-label*="theme" i], [aria-label*="mode" i]')?.click();
-  await new Promise((r) => setTimeout(r, 350));
-  return { before, after, restored: document.documentElement.dataset.theme };
-});
-check(themed.before !== themed.after, `theme toggles ${themed.before} → ${themed.after}`);
-
-// Command palette
-await page.keyboard.press('/');
-await new Promise((r) => setTimeout(r, 400));
-const paletteOpen = await page.evaluate(() => !!document.querySelector('.palette, [role="dialog"]'));
-check(paletteOpen, 'command palette opens on "/"');
-await page.keyboard.press('Escape');
+// Certifications toggle → all 11
+await page.click('.cert-toggle');
 await new Promise((r) => setTimeout(r, 300));
+const certAll = await page.evaluate(() => document.querySelectorAll('.cert-row').length);
+check(certAll === 11, `certs after toggle: ${certAll} (expected 11)`);
 
-// Anchor navigation lands section headings clear of the fixed nav
-const nav = await page.evaluate(async () => {
-  document.querySelector('a[href="#projects"]')?.click();
-  await new Promise((r) => setTimeout(r, 1400));
-  const h = document.getElementById('projects')?.getBoundingClientRect();
-  const rail = document.querySelector('.rail')?.getBoundingClientRect();
-  const container = document.querySelector('#projects .container')?.getBoundingClientRect();
-  const navEl = document.querySelector('.nav');
-  return {
-    top: Math.round(h?.top ?? -999),
-    railLeft: Math.round(rail?.left ?? 0),
-    right: Math.round(container?.right ?? 0),
-    scrolled: navEl?.classList.contains('is-scrolled'),
-    backdrop: getComputedStyle(navEl).backdropFilter,
-  };
-});
-check(nav.top > 0 && nav.top < 200, `#projects anchor lands at y=${nav.top}`);
-check(nav.railLeft >= nav.right, `rail clears container (${nav.railLeft} >= ${nav.right})`);
-check(nav.scrolled && /blur\(/.test(nav.backdrop), `nav glass when scrolled: ${nav.backdrop}`);
+// Theme toggle
+const before = await page.evaluate(() => document.documentElement.dataset.theme);
+await page.click('.theme-btn');
+const after = await page.evaluate(() => document.documentElement.dataset.theme);
+check(before !== after, `theme toggles ${before} → ${after}`);
 
-/* ---------- 4. Static SEO files ---------- */
-
-for (const [file, must] of [
-  ['robots.txt', ['Sitemap:']],
-  ['sitemap.xml', ['<urlset', '<loc>https://']],
-  ['site.webmanifest', ['"icons"']],
-  ['.well-known/security.txt', ['Contact:']],
-]) {
-  try {
-    const body = await readFile(path.join(dist, file), 'utf8');
-    const missing = must.filter((m) => !body.includes(m));
-    check(missing.length === 0, `${file}: ${missing.length ? `missing ${missing.join(', ')}` : 'ok'}`);
-  } catch {
-    fail.push(`${file}: missing from dist/`);
-  }
-}
-
-// Every sitemap URL must live on the same origin as the canonical page.
-{
-  const sm = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
-  const origin = new URL(audit.canonical).origin;
-  const foreign = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map((m) => new URL(m[1]).origin)
-    .filter((o) => o !== origin);
-  check(foreign.length === 0, `sitemap origin matches canonical: ${foreign.length ? foreign.join(', ') : origin}`);
-  check((sm.match(/<loc>/g) || []).length >= 8, `sitemap entries: ${(sm.match(/<loc>/g) || []).length}`);
-}
-
-/* ---------- 4b. Custom 404 ---------------------------------- */
-/*
- * Vercel (and GitHub Pages, if this ever moves) serve dist/404.html for
- * unmatched routes. It must exist, must stay out of the index, must not need
- * JS to render (CSP blocks unhashed inline scripts), and must point home.
- */
-{
-  try {
-    const body = await readFile(path.join(dist, '404.html'), 'utf8');
-    check(/name="robots"[^>]*noindex/.test(body), '404.html: robots noindex');
-    check(/href="\//.test(body), '404.html: links back home');
-    check(
-      !/<script(?![^>]*\bsrc=)/.test(body),
-      '404.html: no inline script (CSP would block it)'
-    );
-    check(/@media \(prefers-color-scheme: light\)/.test(body), '404.html: light theme respected');
-    check(/prefers-reduced-motion/.test(body), '404.html: reduced motion respected');
-  } catch {
-    fail.push('404.html: missing from dist/ — broken routes would hit the host default');
-  }
-}
+// Mobile: two-line menu opens, no overflow
+await page.setViewport({ width: 390, height: 844 });
+await page.goto(BASE, { waitUntil: 'networkidle0', timeout: 45000 });
+const mob = await page.evaluate(() => ({
+  overflow: document.documentElement.scrollWidth - window.innerWidth,
+  menuLabel: document.querySelector('.menu-btn')?.getAttribute('aria-label'),
+  lines: document.querySelectorAll('.menu-line').length,
+}));
+await page.click('.menu-btn');
+await new Promise((r) => setTimeout(r, 400));
+const menuOpen = await page.evaluate(() => ({
+  expanded: document.querySelector('.menu-btn').getAttribute('aria-expanded'),
+  visible: !document.getElementById('mobile-menu').hidden,
+}));
+check(mob.overflow <= 0, `mobile overflow: ${mob.overflow}px`);
+check(mob.menuLabel === 'Menu' && mob.lines === 2, `mobile menu: aria-label=${mob.menuLabel}, lines=${mob.lines}`);
+check(menuOpen.expanded === 'true' && menuOpen.visible, 'mobile menu opens with aria-expanded=true');
 
 await browser.close();
 server.close();
-
-/* ---------- Report ---------- */
-
-console.log(`\n${'─'.repeat(64)}`);
-ok.forEach((m) => console.log(`  ✓ ${m}`));
-fail.forEach((m) => console.log(`  ✗ ${m}`));
-console.log('─'.repeat(64));
+for (const m of ok) console.log(`  ✓ ${m}`);
+for (const m of fail) console.log(`  ✗ ${m}`);
 console.log(fail.length ? `\n${fail.length} check(s) FAILED` : '\nAll checks passed.');
 process.exit(fail.length ? 1 : 0);

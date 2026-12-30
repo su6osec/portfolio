@@ -1,19 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import About from './components/About.jsx';
-import BugBounty from './components/BugBounty.jsx';
-import Certifications from './components/Certifications.jsx';
-import Contact from './components/Contact.jsx';
-import Experience from './components/Experience.jsx';
-import Footer from './components/Footer.jsx';
-import Hero from './components/Hero.jsx';
 import Nav from './components/Nav.jsx';
-import Projects from './components/Projects.jsx';
-import Skills from './components/Skills.jsx';
-import Stats from './components/Stats.jsx';
+import Socials from './components/Socials.jsx';
+import { CERTS, EMAIL, EXPERIENCE, FACTS, FEATURED, SKILLS } from './data/content.js';
+
+// Human-editorial portfolio (Figma "V2 — human editorial"): paper, ink, one
+// vermilion signature. Serif display, asymmetric index layout, hairlines,
+// underlined links. No cards, pills, gradients or animation libraries.
+
+// Top 5 certifications in design order; the remaining six behind a toggle.
+const TOP_CERTS = [
+  'Certified AppSec Pentester (CAPen)',
+  'Certified Cloud Security Practitioner – AWS (CCSP-AWS)',
+  'Google Cybersecurity Professional Certificate',
+  'Cybersecurity in the Cloud Specialization',
+  'Claude Certified Architect – Professional (Generative AI)',
+];
+const CERT_META = {
+  'Certified AppSec Pentester (CAPen)': 'The SecOps Group · 2026',
+  'Certified Cloud Security Practitioner – AWS (CCSP-AWS)': 'The SecOps Group · 2026',
+  'Google Cybersecurity Professional Certificate': 'Google · Coursera · 2025',
+  'Cybersecurity in the Cloud Specialization': 'Univ. of Minnesota · Coursera · 2026',
+  'Claude Certified Architect – Professional (Generative AI)': 'Anthropic · Jul 2026 – Jul 2027',
+};
+const CERT_DISPLAY = {
+  'Certified Cloud Security Practitioner – AWS (CCSP-AWS)': 'Certified Cloud Security Practitioner – AWS',
+  'Claude Certified Architect – Professional (Generative AI)': 'Claude Certified Architect – Professional',
+};
+const INDENTS = [0, 180, 60, 180];
+
+function RuleLabel({ children }) {
+  return (
+    <div className="rule-label reveal">
+      <p className="label">{children}</p>
+    </div>
+  );
+}
+
+function Stroke({ className = '' }) {
+  return (
+    <svg className={`stroke ${className}`} viewBox="0 0 664 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M4 18 C 200 4, 440 26, 660 10" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
 
 export default function App() {
   const [toastMsg, setToastMsg] = useState('');
   const [toastShow, setToastShow] = useState(false);
+  const [showAllCerts, setShowAllCerts] = useState(false);
   const toastTimer = useRef(null);
 
   const toast = useCallback((msg) => {
@@ -23,39 +57,269 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastShow(false), 2600);
   }, []);
 
-  // Reveal-on-scroll for .reveal elements (ported from app.js).
+  // Scroll reveal: fade + translateY(12px), 500ms, 60ms stagger, once only.
   useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('in'));
+      return undefined;
+    }
     const obs = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          obs.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.12 }
+      (entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            e.target.style.transitionDelay = `${Math.min(i, 5) * 60}ms`;
+            e.target.classList.add('in');
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0, rootMargin: '9999px 0px -8% 0px' }
     );
-    document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+    els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
-  }, []);
+  }, [showAllCerts]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      toast('Email copied');
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  }
+
+  const topCerts = TOP_CERTS.map((n) => CERTS.find((c) => c[0] === n)).filter(Boolean);
+  const restCerts = CERTS.filter((c) => !TOP_CERTS.includes(c[0]));
+  const certList = showAllCerts ? [...topCerts, ...restCerts] : topCerts;
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <Nav onToast={toast} />
       <main id="main">
-        <Hero onToast={toast}>
-          <Stats />
-        </Hero>
-        <About />
-        <Experience />
-        <Skills />
-        <Projects />
-        <BugBounty />
-        <Certifications />
-        <Contact onToast={toast} />
+        {/* ---------- Hero ---------- */}
+        <section className="hero wrap" id="top" aria-label="Introduction">
+          <div className="hero-grid">
+            <div className="hero-text">
+              <p className="label reveal in">Application &amp; Cloud Security Engineer</p>
+              <h1 className="hero-name">
+                <span className="name-a">Deepanshu</span>
+                <span className="name-b"><em>Chauhan</em><Stroke /></span>
+              </h1>
+              <p className="hero-lede">
+                By day I keep LTM&rsquo;s CMDB and Discovery data honest across Dev, QA and
+                Production. By night I test web applications and AWS for the flaws
+                authorisation checks miss — then I build the tools I needed while doing it.
+              </p>
+              <div className="hero-cta">
+                <a className="u-link strong" href="#work">See the work <span aria-hidden="true">↓</span></a>
+                <button type="button" className="u-link email-btn" onClick={copyEmail} aria-label={`Copy email address ${EMAIL}`}>
+                  {EMAIL}
+                </button>
+              </div>
+            </div>
+            <figure className="portrait">
+              <div className="portrait-stage">
+                <img
+                  src="/profile.jpg"
+                  alt="Portrait of Deepanshu Chauhan"
+                  width="1138" height="1083"
+                  fetchPriority="high"
+                />
+                <span className="grain" aria-hidden="true" />
+              </div>
+              <figcaption>
+                <span>Deepanshu Chauhan</span>
+                <span className="muted">Bengaluru, India</span>
+              </figcaption>
+              <span className="vertical-label" aria-hidden="true">Bengaluru, India</span>
+            </figure>
+          </div>
+          <dl className="facts">
+            {FACTS.map(([k, v]) => (
+              <div className="fact reveal" key={k}>
+                <dt className="label">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* ---------- Selected work ---------- */}
+        <section className="section wrap" id="work" aria-labelledby="work-h">
+          <RuleLabel>Selected work — an index, not a grid</RuleLabel>
+          <h2 className="section-h reveal" id="work-h">
+            Things I built because<br /><em>the manual way hurt.</em>
+          </h2>
+          <div className="work-index">
+            {FEATURED.map((p, i) => (
+              <a
+                key={p.title}
+                className="work-row reveal"
+                href={p.href}
+                target="_blank"
+                rel="noopener"
+                style={{ '--indent': `${INDENTS[i] ?? 0}px` }}
+                aria-label={`${p.title} on GitHub`}
+              >
+                <span className="work-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="work-main">
+                  <span className="work-title">
+                    {p.title}
+                    <span className="work-arrow" aria-hidden="true">→</span>
+                  </span>
+                  <span className="work-desc">{p.desc}</span>
+                </span>
+                <span className="work-meta">{p.label}</span>
+              </a>
+            ))}
+          </div>
+          <p className="more-github reveal">
+            <a href="https://github.com/su6osec" target="_blank" rel="noopener">
+              More on GitHub — github.com/su6osec <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+        </section>
+
+        {/* ---------- Experience ---------- */}
+        <section className="section wrap" id="experience" aria-labelledby="exp-h">
+          <RuleLabel>Experience</RuleLabel>
+          <h2 className="visually-hidden" id="exp-h">Experience</h2>
+          <div className="exp-list">
+            {EXPERIENCE.map((job) => (
+              <article className="exp-row reveal" key={job.title}>
+                <p className="exp-date">{job.date}</p>
+                <div className="exp-main">
+                  <h3>{job.title}</h3>
+                  <p className={`exp-org${job.org.startsWith('LTM') ? ' accent' : ''}`}>{job.org}</p>
+                  {job.ticks.length > 0 && (
+                    <ul className="ticks">
+                      {job.ticks.map((t) => <li key={t}>{t}</li>)}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Skills ---------- */}
+        <section className="section wrap" id="skills" aria-labelledby="skills-h">
+          <RuleLabel>Skills — in words, not chips</RuleLabel>
+          <h2 className="visually-hidden" id="skills-h">Skills</h2>
+          <div className="skills-grid">
+            {SKILLS.map(([group, items]) => (
+              <div className="skill reveal" key={group}>
+                <h3><em>{group}</em></h3>
+                <p>{items}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Certifications ---------- */}
+        <section className="section wrap" id="certifications" aria-labelledby="certs-h">
+          <RuleLabel>Certifications</RuleLabel>
+          <h2 className="visually-hidden" id="certs-h">Certifications</h2>
+          <div className="cert-list" id="cert-list">
+            {certList.map(([name, issuer, , date, url, linkLabel]) => (
+              <article className="cert-row" key={name}>
+                <h3>{CERT_DISPLAY[name] || name}</h3>
+                <p className="cert-meta">
+                  {CERT_META[name] || `${issuer} · ${date}`}
+                  {url && (
+                    <>
+                      {' · '}
+                      <a href={url} target="_blank" rel="noopener">
+                        {linkLabel || 'Verify credential'} <span aria-hidden="true">↗</span>
+                      </a>
+                    </>
+                  )}
+                </p>
+              </article>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="cert-toggle"
+            aria-expanded={showAllCerts}
+            aria-controls="cert-list"
+            onClick={() => setShowAllCerts((v) => !v)}
+          >
+            {showAllCerts ? '— show fewer' : `+ six more, listed in full →`}
+          </button>
+        </section>
+
+        {/* ---------- Bug bounty block ---------- */}
+        <section className="bounty" id="bounty" aria-labelledby="bounty-h">
+          <div className="wrap">
+            <p className="label bounty-label">Bug bounty &amp; recognition</p>
+            <h2 className="bounty-h reveal" id="bounty-h">
+              Liquid Web and Zoho paid for findings I disclosed
+              responsibly. ACT Fibernet sent a certificate.
+            </h2>
+            <p className="bounty-sub reveal">
+              Amounts stay confidential. The method doesn&rsquo;t — it&rsquo;s public, above.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------- About ---------- */}
+        <section className="section wrap" id="about" aria-labelledby="about-h">
+          <RuleLabel>About</RuleLabel>
+          <h2 className="visually-hidden" id="about-h">About</h2>
+          <div className="about-copy reveal">
+            <p>
+              <span className="dropcap" aria-hidden="true">I</span>
+              <span className="visually-hidden">I </span>
+              spend my days inside enterprise infrastructure — the unglamorous
+              work of keeping configuration data true. It taught me where systems
+              actually break: not at the firewall, but in the gaps between what
+              the records say and what is really running.
+            </p>
+            <p className="muted">
+              So at night I go looking in those gaps. Authorisation flows nobody
+              re-tests. IAM policies nobody re-reads. When the manual work got
+              repetitive, I automated it — that&rsquo;s where authdiff and
+              iam-pathfinder came from.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------- Contact ---------- */}
+        <section className="section wrap contact" id="contact" aria-labelledby="contact-h">
+          <div className="contact-grid">
+            <div>
+              <h2 className="contact-h reveal" id="contact-h"><em>Write to me.</em></h2>
+              <Stroke className="contact-stroke" />
+              <Socials className="reveal" />
+            </div>
+            <div className="contact-side reveal">
+              <p>
+                Open to application security, cloud security
+                and security engineering roles. Bengaluru,
+                or wherever the work is.
+              </p>
+              <p className="contact-email">
+                <a className="u-link strong" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                <button type="button" className="copy-btn" onClick={copyEmail} aria-label="Copy email address">
+                  copy
+                </button>
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
-      <Footer />
-      <div className={`toast font-mono uppercase${toastShow ? ' show' : ''}`} id="toast" role="status" aria-live="polite">
+
+      <footer className="wrap">
+        <div className="foot">
+          <p>© {new Date().getFullYear()} Deepanshu Chauhan</p>
+          <p>Set in Fraunces &amp; Inter Tight · <a href="#top">Back to top <span aria-hidden="true">↑</span></a></p>
+        </div>
+      </footer>
+
+      <div className={`toast${toastShow ? ' show' : ''}`} role="status" aria-live="polite">
         {toastMsg}
       </div>
     </>
