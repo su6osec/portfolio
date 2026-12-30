@@ -1,33 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="su6osec — Muse companion">
-  <style>
-    .body{transform-origin:32px 58px;animation:bob 2.6s ease-in-out infinite}
-    .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.8s ease-in-out infinite}
-    .arm{transform-origin:47px 32px;animation:wave 2.6s ease-in-out infinite}
-    @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-1.6px) rotate(1.2deg)}}
-    @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-    @keyframes wave{0%,55%,100%{transform:rotate(24deg)}65%{transform:rotate(58deg)}75%{transform:rotate(34deg)}85%{transform:rotate(58deg)}}
-    @media(prefers-reduced-motion:reduce){.body,.eye,.arm{animation:none}}
-  </style>
-  <defs><clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath></defs>
-  <g clip-path="url(#disc)">
-    <rect width="64" height="64" fill="#211c2e"/>
-    <g class="body">
-      <ellipse class="arm" cx="49" cy="38" rx="5" ry="10" fill="#e4cda6"/>
-      <ellipse cx="15" cy="42" rx="5" ry="10" fill="#e4cda6" transform="rotate(16 15 42)"/>
-      <ellipse cx="32" cy="43" rx="15" ry="16" fill="#f0dcbc"/>
-      <circle cx="32" cy="27" r="15" fill="#f0dcbc"/>
-      <ellipse cx="32" cy="29" rx="10" ry="9" fill="#f7e3c0"/>
-      <ellipse cx="25.5" cy="32" rx="2.6" ry="1.6" fill="#f2a7a0" opacity=".75"/>
-      <ellipse cx="38.5" cy="32" rx="2.6" ry="1.6" fill="#f2a7a0" opacity=".75"/>
-      <circle class="eye" cx="28.4" cy="28" r="1.5" fill="#241d16"/>
-      <circle class="eye" cx="35.6" cy="28" r="1.5" fill="#241d16"/>
-      <path d="M29.6 32.4 q2.4 2.2 4.8 0" stroke="#8a5a44" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <circle cx="32" cy="42" r="1" fill="#c9a97e"/>
-      <circle cx="32" cy="47" r="1" fill="#c9a97e"/>
-      <path d="M39 40 l2.6 3.4 -2.6 3.4 -2.6 -3.4 Z" fill="#8b5cf6"/>
-      <ellipse cx="25" cy="59" rx="5" ry="2.8" fill="#e4cda6"/>
-      <ellipse cx="39" cy="59" rx="5" ry="2.8" fill="#e4cda6"/>
-    </g>
-    <circle cx="32" cy="32" r="30.5" fill="none" stroke="#8b5cf6" stroke-width="2.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Deepanshu Chauhan — DC monogram">
+  <!-- DC monogram on a rounded-corner tile with a vermilion border.
+       Transparent outside the rounded shape. Letterforms drawn as paths
+       so the icon renders identically everywhere, no font needed. -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#101014" stroke="#FF6A45" stroke-width="2.5"/>
+  <!-- D -->
+  <path fill="#EDE8DE" d="M13 20h6.8c6 0 9.7 4.6 9.7 12S25.8 44 19.8 44H13V20zm3.4 3.2v17.6h3.3c4.2 0 6.6-3.3 6.6-8.8s-2.4-8.8-6.6-8.8h-3.3z"/>
+  <!-- C -->
+  <path d="M50 25.2A10 10 0 1 0 50 38.8" fill="none" stroke="#FF6A45" stroke-width="3.6" stroke-linecap="round"/>
 </svg>

@@ -1,27 +1,27 @@
 {
-  "name": "Deepanshu Chauhan — su6osec",
+  "name": "Deepanshu Chauhan \u2014 su6osec",
   "short_name": "su6osec",
   "description": "Application & Cloud Security Engineer portfolio",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F6F1E9",
-  "theme_color": "#F6F1E9",
+  "background_color": "#101014",
+  "theme_color": "#101014",
   "icons": [
     {
-      "src": "/favicon.svg?v=2",
+      "src": "/favicon.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/favicon-192.png?v=2",
+      "src": "/favicon-192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon.png?v=2",
+      "src": "/apple-touch-icon.png?v=4",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any maskable"

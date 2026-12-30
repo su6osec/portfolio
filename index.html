@@ -1,27 +1,24 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- Browser chrome follows the CHOSEN theme, not the OS: theme.js and
-         the toggle keep this in sync. (Media-query metas stayed dark on a
-         dark-mode phone even after switching the site to light.)
-         Must sit above theme.js so the script can update it pre-paint. -->
-    <meta name="theme-color" id="theme-color" content="#F6F1E9" />
-    <!-- Theme first, synchronously, so light/dark is set before first paint.
-         External file (not inline) so the CSP in vercel.json needs no extra
-         sha256 hash; script-src 'self' already allows it. -->
-    <script src="/theme.js"></script>
+    <!-- Dark only, by design: browser chrome always matches the site,
+         whatever the OS setting. -->
+    <meta name="theme-color" content="#101014" />
+    <!-- Marks JS as available before first paint (scroll-reveal gate) and
+         clears any stored theme preference from the old light/dark build.
+         External file so the CSP needs no inline-script hash. -->
+    <script src="/boot.js"></script>
     <!-- Canvas colour before the stylesheet arrives, so first paint and
-         mobile overscroll match the theme instead of flashing white/black.
-         theme.js above has already set data-theme synchronously. -->
-    <style>html{background:#F6F1E9}html[data-theme="dark"]{background:#101014}</style>
+         mobile overscroll never flash white. -->
+    <style>html{background:#101014}</style>
 
     <title>Deepanshu Chauhan — Application &amp; Cloud Security Engineer</title>
-    <meta name="description" content="Deepanshu Chauhan (su6osec) — Application &amp; Cloud Security Engineer in Bengaluru. Cloud &amp; Infrastructure Engineer at LTM; builds security tools and hunts vulnerabilities in web applications and AWS." />
+    <meta name="description" content="Deepanshu Chauhan (su6osec) — Application Security Engineer and Cloud Security Engineer in Bengaluru, India. CAPen and CCSP-AWS certified; rewarded bug bounty findings at Liquid Web and Zoho; builder of authdiff and iam-pathfinder." />
     <meta name="author" content="Deepanshu Chauhan" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="https://su6osec.vercel.app/" />
 
@@ -31,10 +28,10 @@
     <meta property="og:description" content="Application &amp; cloud security engineer in Bengaluru. Security tools, web application and AWS vulnerability research." />
     <meta property="og:url" content="https://su6osec.vercel.app/" />
     <meta property="og:image" content="https://su6osec.vercel.app/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Deepanshu Chauhan — Application &amp; Cloud Security Engineer portfolio preview" />
+    <meta property="og:image:alt" content="Deepanshu Chauhan — Application &amp; Cloud Security Engineer, su6osec.vercel.app" />
     <meta property="og:locale" content="en_US" />
     <meta property="profile:first_name" content="Deepanshu" />
     <meta property="profile:last_name" content="Chauhan" />
@@ -46,14 +43,17 @@
     <meta name="twitter:image" content="https://su6osec.vercel.app/og.png" />
     <meta name="twitter:image:alt" content="Portfolio preview card for Deepanshu Chauhan" />
 
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png?v=4" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/profile.webp" as="image" type="image/webp" fetchpriority="high" />
+    <!-- Self-hosted fonts (see @font-face in src/index.css). Preload the
+         two faces the hero paints with; the rest swap in. -->
+    <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json">
       {
@@ -196,7 +196,20 @@
     </script>
   </head>
 <body>
-<noscript><p style="max-width:640px;margin:24px auto;padding:16px 20px;font-family:system-ui,sans-serif">Email <a href="mailto:deepanshu.infosec@gmail.com">deepanshu.infosec@gmail.com</a> or visit <a href="https://github.com/su6osec">github.com/su6osec</a>.</p></noscript>
+<noscript>
+  <main style="max-width:720px;margin:40px auto;padding:16px 20px;font-family:Georgia,serif;color:#EDE8DE">
+    <h1>Deepanshu Chauhan — Application &amp; Cloud Security Engineer, Bengaluru</h1>
+    <p>Cloud &amp; Infrastructure Engineer at LTM by day; application security and AWS vulnerability research by night. CAPen and CCSP-AWS certified. Rewarded bug bounty findings at Liquid Web and Zoho. TryHackMe Top 5%. HackTheBox × Google CTF: 18 of 18 flags.</p>
+    <h2>Selected work</h2>
+    <ul>
+      <li><a href="/work/authdiff">authdiff case study</a> — IDOR/BOLA authorisation diffing for Burp Suite and CLI (<a href="https://github.com/su6osec/authdiff">GitHub</a>)</li>
+      <li><a href="/work/iam-pathfinder">iam-pathfinder case study</a> — offline AWS IAM privilege-escalation analyser (<a href="https://github.com/su6osec/iam-pathfinder">GitHub</a>)</li>
+      <li><a href="https://github.com/su6osec/Bug-Bounty-Hunting-Methodology-2026">Bug Bounty Methodology 2026</a></li>
+      <li><a href="https://github.com/su6osec/HTB-Google-SecOps-Operation-Cymbal">HTB × Google — Operation Cymbal walkthrough</a></li>
+    </ul>
+    <p>Email <a href="mailto:deepanshu.infosec@gmail.com">deepanshu.infosec@gmail.com</a> · <a href="/Resume.pdf">Résumé (PDF)</a> · <a href="https://github.com/su6osec">github.com/su6osec</a> · <a href="https://linkedin.com/in/su6osec">LinkedIn</a> · <a href="https://medium.com/@su6osec">Medium</a></p>
+  </main>
+</noscript>
 <div id="root"></div>
 <script type="module" src="/src/main.jsx"></script>
 </body></html>
