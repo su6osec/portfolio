@@ -52,14 +52,16 @@ await iconPage.close();
 const ogPage = await browser.newPage();
 await ogPage.setViewport({ width: 1200, height: 630, deviceScaleFactor: 2 });
 
-/* Inline the brand faces as data URLs (scripts/fonts/*.ttf, repo-only):
-   the card then renders identically whether or not the network is up,
-   and nothing is fetched mid-capture. */
-const b64 = async (file) => (await readFile(path.join(here, 'fonts', file))).toString('base64');
+/* Inline the self-hosted brand faces as data URLs: the card renders
+   identically whether or not the network is up. Run after
+   scripts/decode-assets.mjs (npm run build does) so public/fonts
+   contains the woff2 files. After regenerating og.png/favicons,
+   re-encode them into assets-b64/ (see scripts/decode-assets.mjs). */
+const b64 = async (file) => (await readFile(path.join(pub, 'fonts', file))).toString('base64');
 const ogHtml = (await readFile(path.join(here, 'og.html'), 'utf8'))
-  .replace('__FRAUNCES_ITALIC__', await b64('Fraunces-Italic.ttf'))
-  .replace('__FRAUNCES__', await b64('Fraunces.ttf'))
-  .replace('__PLEX_MONO__', await b64('PlexMono-500.ttf'));
+  .replace('__FRAUNCES_ITALIC__', await b64('fraunces-italic.woff2'))
+  .replace('__FRAUNCES__', await b64('fraunces.woff2'))
+  .replace('__PLEX_MONO__', await b64('plex-mono-500.woff2'));
 
 if (/__(FRAUNCES|PLEX)_/.test(ogHtml)) {
   throw new Error('og.html: an asset placeholder was left unsubstituted');

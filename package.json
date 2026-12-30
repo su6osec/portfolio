@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "og": "node scripts/generate-assets.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "prebuild": "node scripts/decode-assets.mjs",
+    "predev": "node scripts/decode-assets.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

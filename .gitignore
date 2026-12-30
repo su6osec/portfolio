@@ -28,3 +28,13 @@ shots
 
 # Generated standalone preview artifact
 muse-companion-preview.html
+
+# Decoded at build time from assets-b64/ (see scripts/decode-assets.mjs)
+public/og.png
+public/favicon-32.png
+public/favicon-192.png
+public/apple-touch-icon.png
+public/profile.webp
+public/fonts/fraunces*.woff2
+public/fonts/inter-tight.woff2
+public/fonts/plex-mono-*.woff2
