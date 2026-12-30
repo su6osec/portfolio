@@ -97,6 +97,7 @@ const a = await page.evaluate(() => ({
   caseLinks: [...document.querySelectorAll('.work-links a')].map((e) => e.getAttribute('href')),
   mailto: document.querySelector('.contact-email a')?.getAttribute('href'),
   canonical: document.querySelector('link[rel="canonical"]')?.href,
+  workIndents: [...document.querySelectorAll('.work-row')].map((e) => getComputedStyle(e).paddingLeft),
 }));
 check(consoleErrors.length === 0, `console/page errors: ${consoleErrors.join(' | ') || 'none'}`);
 check(failed.length === 0, `failed requests: ${failed.join(' | ') || 'none'}`);
@@ -123,6 +124,8 @@ check(a.caseLinks.includes('/work/authdiff') && a.caseLinks.includes('/work/iam-
   `case-study links: ${a.caseLinks.join(', ')}`);
 check((a.mailto || '').includes('subject='), `mailto prefilled subject: ${a.mailto}`);
 check(a.canonical === 'https://su6osec.vercel.app/', `canonical: ${a.canonical}`);
+check(a.workIndents.join() === '0px,180px,60px,180px',
+  `desktop work stagger preserved: ${a.workIndents.join(', ')}`);
 
 // Certifications toggle → all 11
 await page.click('.cert-toggle');
@@ -192,6 +195,14 @@ check(menuOpen.expanded === 'true' && menuOpen.visible, 'mobile menu opens with 
       footSameRow: Math.abs(kids[0].top - kids[1].top) < 4 && kids[1].left > kids[0].right,
       footGap: Math.round(kids[1].left - kids[0].right),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
+      // Single vertical line: every number, title and preview card shares
+      // one left edge and the cards share one full-content width.
+      workLefts: ['.work-num', '.work-title', '.work-desc', '.artefact'].map((sel) =>
+        [...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().left))),
+      artefactWidths: [...document.querySelectorAll('.artefact')]
+        .map((e) => Math.round(e.getBoundingClientRect().width)),
+      workIndents: [...document.querySelectorAll('.work-row')]
+        .map((e) => getComputedStyle(e).paddingLeft),
     };
   });
   check(probe.bodyBg === 'rgb(16, 16, 20)' && probe.htmlBg === 'rgb(16, 16, 20)' && probe.chrome === '#101014',
@@ -201,6 +212,11 @@ check(menuOpen.expanded === 'true' && menuOpen.visible, 'mobile menu opens with 
   check(probe.footSameRow && probe.footGap >= 16,
     `mobile footer one row at 360px: sameRow=${probe.footSameRow}, gap=${probe.footGap}px`);
   check(probe.overflow <= 0, `mobile 360 overflow: ${probe.overflow}px`);
+  check(probe.workIndents.every((v) => v === '0px')
+    && probe.workLefts.every((lefts) => lefts.length === 4 && lefts.every((x) => x === 20))
+    && probe.artefactWidths.every((w) => w === 320),
+    `mobile work single left edge: indents=${probe.workIndents.join(',')}, `
+    + `lefts=${JSON.stringify(probe.workLefts)}, card widths=${probe.artefactWidths.join(',')}`);
   await mp.tap('.palette-btn');
   await new Promise((r) => setTimeout(r, 400));
   const palMobile = await mp.evaluate(() => !!document.querySelector('[role="dialog"]'));
