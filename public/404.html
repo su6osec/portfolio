@@ -3,229 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
     <title>404 — page not found | Deepanshu Chauhan (su6osec)</title>
-    <meta
-      name="description"
-      content="This page does not exist. Head back to the portfolio of Deepanshu Chauhan (su6osec) — Application &amp; Cloud Security Engineer."
-    />
-    <!-- A 404 is never a destination: keep it out of the index, but let
-         crawlers follow the links home. -->
+    <meta name="description" content="This page does not exist. Head back to the portfolio of Deepanshu Chauhan (su6osec) — Application &amp; Cloud Security Engineer." />
     <meta name="robots" content="noindex, follow" />
     <meta name="theme-color" content="#101014" />
     <meta name="color-scheme" content="dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-
     <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png?v=4" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
-
-    <!-- Deliberately no Google Fonts round-trip: an error page should render
-         on the first paint, with the system stack as the honest fallback. -->
-    <style>
-      @font-face {
-        font-family: 'Clash Display';
-        src: url('/fonts/ClashDisplay-700.woff2') format('woff2');
-        font-weight: 700;
-        font-style: normal;
-        font-display: swap;
-      }
-
-      :root {
-        color-scheme: dark;
-        --bg: #101014;
-        --bg-elev: #17171d;
-        --text: #ede8de;
-        --text-2: #a39e93;
-        --text-3: #8a8578;
-        --line: #26262e;
-        --line-2: #33333d;
-        --signal: #ff6a45;
-        --outline: rgba(237, 232, 222, 0.36);
-        --font-name: 'Clash Display', 'Space Grotesk', system-ui, sans-serif;
-        --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
-      }
-
-
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        height: 100%;
-      }
-
-      body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: clamp(1.5rem, 5vw, 3rem);
-        background: var(--bg);
-        color: var(--text);
-        font-family: var(--font-body);
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
-      }
-
-      main {
-        width: 100%;
-        max-width: 34rem;
-        text-align: left;
-      }
-
-      .kicker {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        letter-spacing: 0.22em;
-        text-transform: uppercase;
-        color: var(--signal);
-      }
-
-      .kicker::before {
-        content: '';
-        width: 1.75rem;
-        height: 1px;
-        background: var(--signal);
-        opacity: 0.7;
-      }
-
-      h1 {
-        margin-top: 1.25rem;
-        font-family: var(--font-name);
-        font-weight: 700;
-        line-height: 0.9;
-        letter-spacing: -0.03em;
-        font-size: clamp(4.5rem, 3rem + 14vw, 9rem);
-        color: transparent;
-        -webkit-text-stroke: 1.6px var(--outline);
-      }
-
-      .lede {
-        margin-top: 1.5rem;
-        font-size: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
-        color: var(--text);
-        max-width: 30ch;
-      }
-
-      .sub {
-        margin-top: 0.75rem;
-        font-family: var(--font-mono);
-        font-size: 0.8125rem;
-        color: var(--text-3);
-        word-break: break-all;
-      }
-
-      .actions {
-        margin-top: 2.25rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        min-height: 46px;
-        padding: 0.8rem 1.5rem;
-        border-radius: 999px;
-        border: 1px solid var(--line-2);
-        color: var(--text);
-        font-size: 0.9375rem;
-        font-weight: 500;
-        text-decoration: none;
-        transition: border-color 220ms ease, color 220ms ease, background 220ms ease;
-      }
-
-      .btn--primary {
-        background: var(--signal);
-        border-color: var(--signal);
-        color: #0b1220;
-        font-weight: 600;
-      }
-
-      .btn:hover {
-        border-color: var(--signal);
-        color: var(--signal);
-      }
-
-      .btn--primary:hover {
-        background: transparent;
-        color: var(--signal);
-      }
-
-      .btn:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(255, 106, 69, 0.45);
-      }
-
-      footer {
-        margin-top: 3rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--line);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.25rem;
-        justify-content: space-between;
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--text-3);
-      }
-
-      footer a {
-        color: var(--text-2);
-        text-decoration: none;
-      }
-
-      footer a:hover {
-        color: var(--signal);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          transition-duration: 0.01ms !important;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="/404.css" />
   </head>
-
   <body>
     <main>
-      <p class="kicker">404 / route not found</p>
+      <!-- Animated avatar, decorative: a small character waving hello. -->
+      <svg class="avatar" viewBox="0 0 180 200" aria-hidden="true" focusable="false">
+        <ellipse class="shadow" cx="80" cy="188" rx="42" ry="6" fill="#26262e" />
+        <g class="bob">
+          <!-- body / hoodie -->
+          <path d="M42 182c0-34 14-56 38-56s38 22 38 56Z" fill="#ff6a45" />
+          <path d="M66 128h28l-4 18H70Z" fill="#101014" opacity=".18" />
+          <!-- left arm resting -->
+          <path d="M46 140c-8 10-11 22-9 34" fill="none" stroke="#ff6a45" stroke-width="13" stroke-linecap="round" />
+          <!-- waving arm -->
+          <g class="arm-wave">
+            <path d="M114 138c14-8 24-22 27-40" fill="none" stroke="#ff6a45" stroke-width="13" stroke-linecap="round" />
+            <circle cx="143" cy="92" r="10" fill="#f2c9a4" />
+            <path d="M138 84v-9M145 83l3-9M151 87l6-7" stroke="#f2c9a4" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <!-- wave motion arcs -->
+          <path class="wave-arc" d="M158 66c6 6 9 14 8 22" fill="none" stroke="#ede8de" stroke-width="3" stroke-linecap="round" />
+          <path class="wave-arc a2" d="M166 54c9 9 13 20 12 32" fill="none" stroke="#ff6a45" stroke-width="3" stroke-linecap="round" />
+          <!-- head -->
+          <circle cx="80" cy="72" r="42" fill="#f2c9a4" />
+          <!-- hair -->
+          <path d="M38 70c-2-28 18-44 42-44s44 16 42 44c-6-16-16-24-30-25-16-1-26 4-34 12-7 7-14 13-20 13Z" fill="#171512" />
+          <!-- face -->
+          <g class="eyes">
+            <circle cx="64" cy="76" r="4.5" fill="#171512" />
+            <circle cx="96" cy="76" r="4.5" fill="#171512" />
+          </g>
+          <path d="M68 92c7 7 17 7 24 0" fill="none" stroke="#171512" stroke-width="4" stroke-linecap="round" />
+          <circle cx="52" cy="90" r="6" fill="#ff6a45" opacity=".35" />
+          <circle cx="108" cy="90" r="6" fill="#ff6a45" opacity=".35" />
+        </g>
+      </svg>
 
-      <h1>404</h1>
-
-      <p class="lede">This page never existed — or it was taken offline.</p>
-      <p class="sub">// the site is a single page: everything lives at /</p>
-
-      <div class="actions">
-        <a class="btn btn--primary" href="/">Back to home</a>
-        <a class="btn" href="/#work">See the work</a>
-      </div>
-
-      <footer>
-        <span>© su6osec — offensive security &amp; cloud</span>
-        <span>
-          <a href="mailto:deepanshu.infosec@gmail.com">Email</a>
-          ·
-          <a href="https://github.com/su6osec">GitHub</a>
-        </span>
-      </footer>
+      <h1 aria-label="404 — page not found"><span class="d d1" aria-hidden="true">4</span><span class="d d2" aria-hidden="true">0</span><span class="d d3" aria-hidden="true">4</span></h1>
+      <p class="line">This page wandered off.</p>
+      <div class="rule" aria-hidden="true"></div>
+      <a class="btn" href="/"><span class="arrow" aria-hidden="true">←</span> Back to home</a>
     </main>
-
-    <!--
-      CSP on this host allows inline styles but only hashed inline scripts, so
-      this page ships with no JavaScript of its own. An error page that needs
-      JS to render is a broken error page — everything above paints on first
-      byte.
-    -->
   </body>
 </html>
