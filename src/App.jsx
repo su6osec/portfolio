@@ -3,6 +3,7 @@ import Nav from './components/Nav.jsx';
 import Socials from './components/Socials.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import CaseStudy from './components/CaseStudy.jsx';
+import MuseAvatar3D from './components/MuseAvatar3D.jsx';
 import {
   ARTEFACTS, CASE_STUDIES, CERTS, EMAIL, EXPERIENCE, FACTS, FEATURED, PROOF, SKILLS, WRITING,
 } from './data/content.js';
@@ -214,13 +215,7 @@ export default function App() {
             </div>
             <figure className="portrait">
               <div className="portrait-stage">
-                <video
-                  src="/muse-avatar.mp4"
-                  poster="/muse-avatar-poster.webp"
-                  width="480" height="480"
-                  autoPlay muted loop playsInline
-                  aria-label="Muse, the AI by Meta, animated avatar"
-                />
+                <MuseAvatar3D />
                 <span className="grain" aria-hidden="true" />
               </div>
               <figcaption>
