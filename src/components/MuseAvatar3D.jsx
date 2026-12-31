@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Real-time 3D Muse (modelled + animated in Blender, exported as GLB).
-// Autoplays — no click needed. Head/eyes follow the cursor, actions cycle
-// (idle, walk, taking notes, listening to music, focusing) and hovering
-// the stage cues the music action. Poster image stays as fallback.
+// Autoplays — no click, no cursor following. Muse just does its own
+// things: idle, walk, notes, music, focus, waking, making something.
 const ACTIONS = [
   { clip: 'Idle', label: 'idle', prop: null },
   { clip: 'Walk', label: 'walking', prop: null },
   { clip: 'TakingNotes', label: 'taking notes', prop: 'PropNotes' },
   { clip: 'ListeningMusic', label: 'listening to music', prop: 'PropMusic' },
   { clip: 'Focusing', label: 'focusing', prop: 'PropFocus' },
+  { clip: 'Waking', label: 'waking up', prop: 'PropWaking' },
+  { clip: 'MakingSomething', label: 'making something', prop: 'PropMaking' },
 ];
 
 export default function MuseAvatar3D() {
@@ -33,31 +34,39 @@ export default function MuseAvatar3D() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      renderer.domElement.setAttribute('aria-label', 'Muse, the AI by Meta — animated 3D avatar that follows your cursor');
+      renderer.toneMappingExposure = 0.92;
+      renderer.domElement.setAttribute('aria-label', 'Muse, the AI by Meta — animated 3D avatar');
       renderer.domElement.setAttribute('role', 'img');
       mount.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-      camera.position.set(0, 1.35, 5.6);
-      camera.lookAt(0, 1.18, 0);
+      camera.position.set(0, 1.42, 5.9);
+      camera.lookAt(0, 1.28, 0);
 
-      scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a2118, 1.15));
-      const key = new THREE.DirectionalLight(0xffffff, 2.4);
-      key.position.set(2.5, 4, 4);
+      scene.add(new THREE.HemisphereLight(0xfff6e6, 0x33291d, 0.85));
+      const key = new THREE.DirectionalLight(0xfff8ee, 1.7);
+      key.position.set(2.5, 4.5, 4.5);
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0xff5a2a, 0.9);
-      rim.position.set(-3.5, 2, -2.5);
+      const rim = new THREE.DirectionalLight(0xffb37a, 1.1);
+      rim.position.set(-3.5, 3, -3);
       scene.add(rim);
-      const fill = new THREE.DirectionalLight(0xffe9c9, 0.55);
-      fill.position.set(-2.5, 1, 4);
+      const fill = new THREE.DirectionalLight(0xffe9c9, 0.5);
+      fill.position.set(-3, 1.2, 4);
       scene.add(fill);
+      const under = new THREE.PointLight(0xffd9a8, 1.2, 7);
+      under.position.set(0, 0.4, 2.6);
+      scene.add(under);
 
       // soft ground shadow
+      const sc = document.createElement('canvas'); sc.width = sc.height = 256;
+      const sg = sc.getContext('2d');
+      const grad = sg.createRadialGradient(128,128,10,128,128,128);
+      grad.addColorStop(0,'rgba(0,0,0,0.52)'); grad.addColorStop(0.55,'rgba(0,0,0,0.28)'); grad.addColorStop(1,'rgba(0,0,0,0)');
+      sg.fillStyle = grad; sg.fillRect(0,0,256,256);
       const shadow = new THREE.Mesh(
-        new THREE.CircleGeometry(1.05, 40),
-        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38 }),
+        new THREE.PlaneGeometry(2.5, 2.5),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }),
       );
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.y = 0.015;
@@ -83,7 +92,7 @@ export default function MuseAvatar3D() {
 
       const byName = {};
       model.traverse((o) => { byName[o.name] = o; });
-      const props = ['PropNotes', 'PropMusic', 'PropFocus'].map((n) => byName[n]).filter(Boolean);
+      const props = ['PropNotes', 'PropMusic', 'PropFocus', 'PropMaking', 'PropWaking'].map((n) => byName[n]).filter(Boolean);
       props.forEach((p) => { p.visible = false; p.scale.setScalar(1); });
 
       const mixer = new THREE.AnimationMixer(model);
@@ -96,7 +105,6 @@ export default function MuseAvatar3D() {
 
       let current = null;
       let actionIndex = 0;
-      let hoverMusic = false;
       const play = (index) => {
         const spec = ACTIONS[index % ACTIONS.length];
         const next = clips[spec.clip];
@@ -105,37 +113,17 @@ export default function MuseAvatar3D() {
         if (current) current.fadeOut(0.45);
         current = next;
         props.forEach((p) => { p.visible = p.name === spec.prop; });
-        // Poses Blender exported as constants (stripped channels) — set directly.
-        if (byName.ArmL) byName.ArmL.rotation.x = spec.prop ? -0.85 : 0;
-        if (byName.EyeL && byName.EyeR) {
-          const s = spec.clip === 'ListeningMusic' ? 0.55 : 1;
-          byName.EyeL.scale.y = s; byName.EyeR.scale.y = s;
-        }
         setLabel(spec.label);
       };
       play(0);
       setReady(true);
 
       const cycle = reduced ? null : window.setInterval(() => {
-        if (hoverMusic || document.hidden) return;
+        if (document.hidden) return;
         actionIndex = (actionIndex + 1) % ACTIONS.length;
         play(actionIndex);
       }, 4600);
 
-      // Cursor follow: head turns toward pointer, eyes lead slightly.
-      const target = { x: 0, y: 0 };
-      const look = { x: 0, y: 0 };
-      const onPointer = (e) => {
-        const nx = (e.clientX / window.innerWidth) * 2 - 1;
-        const ny = (e.clientY / window.innerHeight) * 2 - 1;
-        target.x = THREE.MathUtils.clamp(nx, -1, 1);
-        target.y = THREE.MathUtils.clamp(ny, -1, 1);
-      };
-      window.addEventListener('pointermove', onPointer, { passive: true });
-      const onEnter = () => { hoverMusic = true; play(3); };
-      const onLeave = () => { hoverMusic = false; play(actionIndex); };
-      mount.addEventListener('pointerenter', onEnter);
-      mount.addEventListener('pointerleave', onLeave);
 
       const clock = new THREE.Clock();
       let raf = 0;
@@ -143,17 +131,6 @@ export default function MuseAvatar3D() {
         raf = requestAnimationFrame(tick);
         const dt = Math.min(clock.getDelta(), 0.05);
         mixer.update(reduced ? dt * 0.35 : dt);
-        look.x += (target.x - look.x) * 0.06;
-        look.y += (target.y - look.y) * 0.06;
-        if (byName.Head) {
-          byName.Head.rotation.y += look.x * 0.42;
-          byName.Head.rotation.x += look.y * 0.20;
-        }
-        if (byName.EyeL && byName.EyeR) {
-          byName.EyeL.position.x = -0.27 + look.x * 0.035;
-          byName.EyeR.position.x = 0.27 + look.x * 0.035;
-        }
-        model.rotation.y = look.x * 0.10;
         renderer.render(scene, camera);
       };
       tick();
@@ -162,9 +139,6 @@ export default function MuseAvatar3D() {
         cancelAnimationFrame(raf);
         if (cycle) window.clearInterval(cycle);
         ro.disconnect();
-        window.removeEventListener('pointermove', onPointer);
-        mount.removeEventListener('pointerenter', onEnter);
-        mount.removeEventListener('pointerleave', onLeave);
         mixer.stopAllAction();
         scene.traverse((o) => {
           if (o.geometry) o.geometry.dispose();
