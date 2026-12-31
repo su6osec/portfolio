@@ -214,20 +214,18 @@ export default function App() {
             </div>
             <figure className="portrait">
               <div className="portrait-stage">
-                <picture>
-                  <source srcSet="/profile.webp" type="image/webp" />
-                  <img
-                    src="/profile.jpg"
-                    alt="Portrait of Deepanshu Chauhan"
-                    width="1138" height="1083"
-                    fetchPriority="high"
-                  />
-                </picture>
+                <video
+                  src="/muse-avatar.mp4"
+                  poster="/muse-avatar-poster.webp"
+                  width="480" height="480"
+                  autoPlay muted loop playsInline
+                  aria-label="Muse, the AI by Meta, animated avatar"
+                />
                 <span className="grain" aria-hidden="true" />
               </div>
               <figcaption>
-                <span>Deepanshu Chauhan</span>
-                <span className="muted">Bengaluru, India</span>
+                <span>Muse</span>
+                <span className="muted">AI by Meta</span>
               </figcaption>
               <span className="vertical-label" aria-hidden="true">Bengaluru, India</span>
             </figure>
