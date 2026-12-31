@@ -218,10 +218,6 @@ export default function App() {
                 <MuseAvatar3D />
                 <span className="grain" aria-hidden="true" />
               </div>
-              <figcaption>
-                <span>Muse</span>
-                <span className="muted">AI by Meta</span>
-              </figcaption>
               <span className="vertical-label" aria-hidden="true">Bengaluru, India</span>
             </figure>
           </div>
